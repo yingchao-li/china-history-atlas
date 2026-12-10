@@ -1,4 +1,6 @@
 import { WATER } from "@/lib/colors";
+import { useAtlas } from "@/stores/atlasStore";
+import type { ForeignYear } from "@/types/atlas";
 
 const L = ({ color, dash, w = 2.5, label }: { color: string; dash?: string; w?: number; label: string }) => (
   <li className="flex items-center gap-2">
@@ -9,9 +11,64 @@ const L = ({ color, dash, w = 2.5, label }: { color: string; dash?: string; w?: 
   </li>
 );
 
-export default function MapLegend({ modern }: { modern?: boolean }) {
+function Hatch({ color, cross }: { color: string; cross?: boolean }) {
+  const id = `lg-fi-${color.slice(1)}${cross ? "x" : ""}`;
   return (
-    <details className="absolute bottom-8 left-3 z-10 rounded-[6px] border border-rule bg-white/92 px-3 py-2 text-[11.5px] shadow-sm backdrop-blur" open>
+    <svg width="26" height="12" aria-hidden>
+      <defs>
+        <pattern id={id} width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0,0 L5,5" stroke={color} strokeWidth="1" />
+          {cross && <path d="M0,5 L5,0" stroke={color} strokeWidth="1" />}
+        </pattern>
+      </defs>
+      <rect x="1" y="1" width="24" height="10" fill={color} fillOpacity="0.1" />
+      <rect x="1" y="1" width="24" height="10" fill={`url(#${id})`} />
+      <rect x="1" y="1" width="24" height="10" fill="none" stroke={color} strokeWidth="1.6" strokeDasharray="4 2" />
+    </svg>
+  );
+}
+
+function ForeignLegend({ foreign }: { foreign: ForeignYear }) {
+  const layers = useAtlas((s) => s.layers);
+  const spheres = layers.foreign_spheres.visible && foreign.spherePowers.length > 0;
+  const terr = layers.foreign_territories.visible && foreign.hasTerritories;
+  const ports = layers.treaty_ports.visible && foreign.hasPorts;
+  if (!spheres && !terr && !ports) return null;
+  return (
+    <li className="mt-1 border-t border-rule-soft pt-1" data-testid="legend-foreign">
+      <div className="font-semibold">列强在华</div>
+      <ul className="mt-0.5 space-y-1">
+        {spheres &&
+          foreign.spherePowers.map((p) => (
+            <li key={p} className="flex items-center gap-2">
+              <Hatch color={foreign.powers[p].color} cross={p === "shared"} />
+              {p === "shared" ? "多国共同或相互限制" : `${foreign.powers[p].name_zh}势力范围`}
+            </li>
+          ))}
+        {terr && (
+          <>
+            <li className="flex items-center gap-2">
+              <span className="inline-block h-[11px] w-[11px] rounded-full border-2 border-ink-soft bg-white" /> 租借地（点，无边界数据）
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="inline-block h-[11px] w-[11px] rounded-full border border-white bg-ink-soft shadow-[0_0_0_1px_#4a5a61]" /> 割让地或条约管治地
+            </li>
+          </>
+        )}
+        {ports && (
+          <li className="flex items-center gap-2">
+            <span className="inline-block h-[8px] w-[8px] rounded-full border border-white bg-[#3b4a52] shadow-[0_0_0_1px_#3b4a52]" /> 通商口岸
+          </li>
+        )}
+      </ul>
+      {spheres && <p className="mt-1 max-w-[210px] text-[11px] leading-snug text-cinnabar">势力范围不是领土，不计入政权面积；多边形是晚清省界近似。</p>}
+    </li>
+  );
+}
+
+export default function MapLegend({ modern, foreign }: { modern?: boolean; foreign?: ForeignYear | null }) {
+  return (
+    <details className="absolute bottom-8 left-3 z-10 max-h-[calc(100%-120px)] overflow-y-auto rounded-[6px] border border-rule bg-white/92 px-3 py-2 text-[11.5px] shadow-sm backdrop-blur" open>
       <summary className="cursor-pointer font-serif-year text-[12.5px] font-bold">图例</summary>
       <ul className="mt-1 space-y-1">
         <L color={WATER.current} w={3} label="黄河历史河道（示意）" />
@@ -28,6 +85,7 @@ export default function MapLegend({ modern }: { modern?: boolean }) {
         <li className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 rounded-full border-2 border-[#d9822b] bg-[#fff3e6]" /> 黄河决口/改道事件
         </li>
+        {foreign && <ForeignLegend foreign={foreign} />}
         {modern && <L color="#a0352b" w={2.5} label="南海断续线（Natural Earth 示意）" />}
       </ul>
     </details>

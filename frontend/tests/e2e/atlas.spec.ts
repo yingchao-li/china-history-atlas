@@ -69,3 +69,40 @@ test("data sources page lists licences", async ({ page }) => {
   await expect(page.getByTestId("sources-page")).toContainText("GPL-3.0");
   await expect(page.getByTestId("sources-page")).toContainText("不可再分发");
 });
+
+test("scenario 9 – 1900: foreign spheres are hatched, labelled as not territory, and can be switched off", async ({ page }) => {
+  await page.goto("/");
+  await goYear(page, "1900");
+  await expect(page.getByTestId("foreign-note")).toContainText("不是领土");
+  const legend = page.getByTestId("legend-foreign");
+  await expect(legend).toContainText("德国势力范围");
+  await expect(legend).toContainText("英国势力范围");
+  await expect(legend).toContainText("势力范围不是领土");
+  // the spheres never leak into the polity statistics
+  await page.getByRole("tab", { name: "政权" }).click();
+  await expect(page.getByTestId("polity-list")).not.toContainText("势力范围");
+  await page.getByRole("tab", { name: "图层" }).click();
+  await page.getByTestId("layer-toggle-foreign_spheres").click();
+  await expect(page.getByTestId("foreign-note")).toHaveCount(0);
+});
+
+test("scenario 9b – the foreign layer follows the calendar: none before 1842 or in 1915, Japan holds Kiaochow in 1915", async ({ page }) => {
+  await page.goto("/?perf=1");
+  await goYear(page, "1700");
+  await expect(page.getByTestId("legend-foreign")).toHaveCount(0);
+  await goYear(page, "1914");
+  await expect(page.getByTestId("foreign-note")).toBeVisible();
+  await goYear(page, "1915");
+  await expect(page.getByTestId("foreign-note")).toHaveCount(0); // German sphere ends with 1914
+  await page.evaluate(() => (window as unknown as { __atlasPerf: { map: { jumpTo: (o: unknown) => void } } }).__atlasPerf.map.jumpTo({ center: [120.33, 36.09], zoom: 6 }));
+  await page.waitForTimeout(1500);
+  const pos = await page.evaluate(() => {
+    const p = (window as unknown as { __atlasPerf: { map: { project: (c: number[]) => { x: number; y: number } } } }).__atlasPerf.map.project([120.33, 36.09]);
+    return { x: p.x, y: p.y };
+  });
+  const box = (await page.getByTestId("atlas-map").first().boundingBox())!;
+  await page.mouse.click(box.x + pos.x, box.y + pos.y);
+  const popup = page.locator(".maplibregl-popup-content");
+  await expect(popup).toContainText("胶州湾（租借）");
+  await expect(popup).toContainText("当年由日本管治");
+});

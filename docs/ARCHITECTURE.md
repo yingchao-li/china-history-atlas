@@ -56,6 +56,7 @@ API: see http://localhost:8000/docs. Main endpoints: `/api/years`, `/api/map/{ye
 `/api/yellow-river/compare`, `/api/lakes/{year}`, `/api/coastlines/{year}`, `/api/canals/{year}`,
 `/api/walls/{year}`, `/api/events/{year}`, `/api/statistics/{year}`, `/api/statistics/series`, `/api/population`,
 `/api/modern/{year}`, `/api/sources`, `/api/coverage`, `/api/search`, `/api/basemap`, `/api/reference`,
+`/api/foreign-influence` (late-Qing spheres of influence, leased territories and treaty ports; one static payload for all years, filtered client-side, or `?year=`),
 `POST /api/compare`, `POST /api/export`. Map endpoints accept `bbox`, `zoom`, `source`.
 
 ## Frontend
@@ -63,3 +64,16 @@ API: see http://localhost:8000/docs. Main endpoints: `/api/years`, `/api/map/{ye
 * **Data**: TanStack Query; per-year payload keeps the previous map on screen while loading and prefetches neighbouring years in the playback direction. Playback is frame-locked (advances only when the year's data has arrived).
 * **Map**: MapLibre with an offline style (no tile server, no glyph server). Polygons/lines are GeoJSON sources; control types use opacity, dash and canvas-generated hatch patterns; labels, cities and events are DOM markers with zoom-dependent density. Optional 3D terrain from local Terrarium tiles.
 * **Pages**: Atlas, Yellow River Explorer, Comparison (side-by-side/swipe/overlay with camera sync), Statistics (ECharts), Data sources.
+
+## Foreign spheres of influence (separate layer)
+
+`data/curated/foreign_influence.json` → `backend/atlas/services/foreign_influence.py` → `GET /api/foreign-influence` → `frontend/src/lib/foreign.ts`
+(`foreignForYear`) → `AtlasMap` sources `foreign-spheres` / `foreign-points`.
+
+- It is **not** part of the polity pipeline: its features are `is_territory:false`, `counts_in_polity_area:false`, `control_type:null`, and
+  `/api/statistics`, `/api/polities` never read it (tests enforce this).
+- Sphere polygons are unions of the province outlines of the Jiangshan `s_qing_g` snapshot (1898—1912) named in the treaties; leased and ceded
+  territories and treaty ports are points. Nothing is interpolated or invented.
+- The payload is static (~36 KB gzip), cached for an hour, requested only when one of the three foreign layers is visible and the year is in range,
+  and held by TanStack Query for the session. `useForeignYear` keeps the filtered object's identity while the set of features is unchanged, so
+  stepping through years re-uploads nothing to the map.

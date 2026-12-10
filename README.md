@@ -45,7 +45,7 @@ Docker：`docker compose up --build`。
 
 | 页面 | 内容 |
 |---|---|
-| 地图 | 年份时间轴（逐年、输入年份、朝代跳转、播放/倒放/逐帧、事件跳转）、10 种地图模式、图层管理（可见性、透明度、颜色、线宽、叠放次序、标签密度）、政权详情（存续、统治者、都城、面积、直接管辖、人口、密度、来源、置信度）、当前数据断面说明、南海诸岛附图 |
+| 地图 | 年份时间轴（逐年、输入年份、朝代跳转、播放/倒放/逐帧、事件跳转）、10 种地图模式、图层管理（可见性、透明度、颜色、线宽、叠放次序、标签密度）、政权详情（存续、统治者、都城、面积、直接管辖、人口、密度、来源、置信度）、当前数据断面说明、南海诸岛附图、**列强在华势力范围（1842—，斜线虚框，不是领土）与租借地、割让地、通商口岸**（点击看依据条约和出处） |
 | 黄河 | 13 个流路分期与几何匹配状态、24 个带出处的决口/改道/治理/尾闾事件、故道与现代参考河道、双图对比与线状几何指标（长度、Hausdorff、平均偏移、缓冲重叠、入海口位移）、逐事件播放、入海口迁移图 |
 | 对比 | 任意两个数据源/年份/政权：双屏、卷帘、叠加；交集、并集、对称差、仅A/仅B；IoU、测地面积差、Hausdorff、平均边界距离 |
 | 统计 | 历代主体王朝疆域面积（直接管辖与外围控制）、同年各政权面积、户籍与普查人口、人口密度（有记录时） |
@@ -152,7 +152,7 @@ Docker：`docker compose up --build`。
 | historical-basemaps | 对比源（前1000—2012，51 个断面） | GPL-3.0 |
 | Toolbay / cnhistory | 仅限研究的第三源，覆盖春秋 | 未知，不可再分发 |
 | Natural Earth | 现代参考、现代地图模式 | 公有领域 |
-| 本项目整理表 | 黄河事件与分期、人口、年表 | CC BY 4.0 |
+| 本项目整理表 | 黄河事件与分期、人口、年表、列强在华势力范围 | CC BY 4.0 |
 
 详见 [DATA_SOURCES.md](DATA_SOURCES.md)、[LICENSES.md](LICENSES.md)、[docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md)。
 CHGIS、HydroSHEDS、地形数据可按 [scripts/download/manual_sources.md](scripts/download/manual_sources.md) 在本机补充。
@@ -183,9 +183,9 @@ docs/            架构说明、验证报告
 ## 测试
 
 ```bash
-make test-backend      # 90 项 pytest，覆盖率约 91%
-make test-frontend     # tsc 类型检查 + 17 项 vitest
-make e2e               # 8 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+make test-backend      # 114 项 pytest
+make test-frontend     # tsc 类型检查 + 26 项 vitest
+make e2e               # 10 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
 ```
 
 更新 README 截图（需安装 `cwebp`，并先在 `:8000` 启动生产构建）：

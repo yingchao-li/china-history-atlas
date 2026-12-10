@@ -8,6 +8,10 @@ export interface MarkerItem {
   title?: string;
   /** 0 = always visible, higher ranks need more zoom (label density). */
   rank: number;
+  /** Text colour override (foreign-power labels). */
+  color?: string;
+  /** Pixel offset from the point, e.g. to put a label beside its dot instead of on top of it. */
+  offset?: [number, number];
   onClick?: () => void;
   popup?: () => HTMLElement;
 }
@@ -41,17 +45,20 @@ export class MarkerSet {
       const existing = this.markers.get(item.id);
       if (existing) {
         existing.m.setLngLat(item.lngLat);
+        if (item.offset) existing.m.setOffset(item.offset);
         const el = existing.m.getElement();
         el.className = item.className;
+        el.style.color = item.color ?? "";
         if (item.text !== undefined) this.setText(el, item);
         existing.item = item;
         continue;
       }
       const el = document.createElement("div");
       el.className = item.className;
+      if (item.color) el.style.color = item.color;
       this.setText(el, item);
       if (item.title) el.title = item.title;
-      const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(item.lngLat).addTo(this.map);
+      const m = new maplibregl.Marker({ element: el, anchor: "center", offset: item.offset }).setLngLat(item.lngLat).addTo(this.map);
       if (item.onClick || item.popup) {
         el.style.pointerEvents = "auto";
         el.addEventListener("click", (ev) => {

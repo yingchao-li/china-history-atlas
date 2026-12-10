@@ -8,7 +8,7 @@ import LeftPanel from "@/components/LeftPanel";
 import MapLegend from "@/components/MapLegend";
 import RightPanel from "@/components/RightPanel";
 import SnapshotBanner from "@/components/SnapshotBanner";
-import { useMapData, usePolities } from "@/hooks/useAtlasData";
+import { useForeignYear, useMapData, usePolities } from "@/hooks/useAtlasData";
 import { usePlayback } from "@/hooks/usePlayback";
 import { PerfProfiler, perfMark } from "@/lib/perf";
 import AtlasMap from "@/maps/AtlasMap";
@@ -41,6 +41,9 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
     if (q.data) perfMark("data-arrived", q.data.year);
   }, [q.data]);
   const modern = !!q.data?.modern?.available;
+  // follow the year the map actually shows (q.data.year), so the overlay never runs ahead of the polities
+  const foreign = useForeignYear(q.data?.year ?? year);
+  const spheresShown = layers.foreign_spheres.visible && !!foreign?.spheres.features.length;
   const pol = usePolities(year, source);
   const polities = modern ? [] : pol.data?.polities;
 
@@ -69,6 +72,7 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
         <main className="relative min-w-0 flex-1" aria-label="历史地图">
           <PerfProfiler id="AtlasMap"><AtlasMap
             payload={q.data}
+            foreign={foreign}
             mode={mode}
             layers={layers}
             layerOrder={layerOrder}
@@ -81,7 +85,7 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
             populationDensity={density}
             lang={lang}
           /></PerfProfiler>
-          <PerfProfiler id="SnapshotBanner"><SnapshotBanner payload={q.data} loading={q.isFetching} /></PerfProfiler>
+          <PerfProfiler id="SnapshotBanner"><SnapshotBanner payload={q.data} loading={q.isFetching} spheresShown={spheresShown} /></PerfProfiler>
           <div className="absolute right-[10px] top-[150px] z-10">
             <Tip side="left" content={hasTerrain ? "3D 地形（本地 DEM）" : "3D 地形需要本地地形数据，见 scripts/download/manual_sources.md"}>
               <span>
@@ -101,7 +105,7 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
               </span>
             </Tip>
           </div>
-          <MapLegend modern={modern} />
+          <MapLegend modern={modern} foreign={foreign} />
           {modern && q.data?.modern?.view === "official" && <SouthChinaSeaInset payload={q.data} />}
           {q.isError && (
             <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-cinnabar/40 bg-white px-4 py-2 text-cinnabar shadow">

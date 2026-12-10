@@ -7,7 +7,7 @@ const SOURCE_NAME: Record<string, string> = {
   jiangshan: "江山时序", hb: "historical-basemaps", toolbay: "Toolbay（cnhistory）", ne: "Natural Earth", ne_chn: "Natural Earth 中国视角",
 };
 
-export default function SnapshotBanner({ payload, loading }: { payload?: MapPayload | null; loading: boolean }) {
+export default function SnapshotBanner({ payload, loading, spheresShown }: { payload?: MapPayload | null; loading: boolean; spheresShown?: boolean }) {
   const res = payload?.territories?.resolution;
   const modern = payload?.modern?.available;
   return (
@@ -47,6 +47,12 @@ export default function SnapshotBanner({ payload, loading }: { payload?: MapPayl
         </>
       ) : (
         <span className="text-ink-faint">加载中…</span>
+      )}
+      {spheresShown && (
+        <div className="mt-1 flex items-start gap-1 border-t border-rule-soft pt-1 text-cinnabar" data-testid="foreign-note">
+          <Info size={13} className="mt-[2px] shrink-0" />
+          斜线虚框是列强的势力范围（外交默契，不是领土）。点击查看依据和出处。
+        </div>
       )}
     </div>
   );

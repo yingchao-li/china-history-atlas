@@ -1,5 +1,5 @@
 import type {
-  CoverageInfo, FC, MapPayload, ModernMap, PolitySummary, PopulationRecord, Resolution, SourceInfo,
+  CoverageInfo, FC, ForeignInfluence, MapPayload, ModernMap, PolitySummary, PopulationRecord, Resolution, SourceInfo,
   TimelineEvent, YearsInfo, YellowRiverCourse, YellowRiverEvent, YellowRiverPeriod,
 } from "@/types/atlas";
 
@@ -66,6 +66,7 @@ export const api = {
   yellowRiverCompare: (a: number, b: number) => get<YellowRiverCompare>(`/api/yellow-river/compare?year_a=${a}&year_b=${b}`),
   compare: (body: CompareRequest) => post<CompareResult>("/api/compare", body),
   search: (q: string) => get<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(q)}`),
+  foreignInfluence: () => get<ForeignInfluence>("/api/foreign-influence"),
   exportUrl: () => `${BASE}/api/export`,
 };
 

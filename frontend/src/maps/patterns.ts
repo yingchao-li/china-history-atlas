@@ -65,3 +65,12 @@ export function registerPatterns(map: MLMap) {
   const id = "pat-disputed-red";
   if (!map.hasImage(id)) map.addImage(id, draw("diag", "#b23a2f"), { pixelRatio: 2 });
 }
+
+/** Hatch swatches for the foreign-power layer, one per power colour. Registered when the data arrives
+ *  because the colours belong to the dataset, not to the stylesheet. */
+export function registerPowerPatterns(map: MLMap, powers: Record<string, { color: string }>) {
+  for (const [key, p] of Object.entries(powers)) {
+    const id = `pat-fi-${key}`;
+    if (!map.hasImage(id)) map.addImage(id, draw(key === "shared" ? "cross" : "diag-rev", p.color), { pixelRatio: 2 });
+  }
+}

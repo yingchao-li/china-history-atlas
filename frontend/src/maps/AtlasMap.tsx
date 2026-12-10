@@ -5,11 +5,14 @@ import { perfCount, perfMark, perfSetData, perfState } from "@/lib/perf";
 import { formatYear } from "@/lib/years";
 import { useBasemap, useReference } from "@/hooks/useAtlasData";
 import type { LayerId, LayerSetting, MapMode } from "@/stores/atlasStore";
-import type { MapPayload, TerritoryProps } from "@/types/atlas";
+import type { ForeignPointProps, ForeignYear, MapPayload, SphereProps, TerritoryProps } from "@/types/atlas";
+import { pointPopup, spherePopup } from "./foreignPopup";
 import { territoryLabelRank } from "./labelRanks";
 import { MarkerSet, popupContent, type MarkerItem } from "./markers";
-import { registerPatterns } from "./patterns";
-import { baseStyle, CONFIDENCE_COLOR, emptySources, FILL_OPACITY_BY_CONTROL, layerSpecs, type SourceId } from "./style";
+import { registerPatterns, registerPowerPatterns } from "./patterns";
+import {
+  baseStyle, CONFIDENCE_COLOR, emptySources, FILL_OPACITY_BY_CONTROL, FOREIGN_CLICK_LAYERS, FOREIGN_FILL_OPACITY, layerSpecs, type SourceId,
+} from "./style";
 
 export interface MapOverlays {
   a?: GeoJSON.Geometry | null;
@@ -19,6 +22,8 @@ export interface MapOverlays {
 
 interface Props {
   payload?: MapPayload | null;
+  /** Late-Qing spheres, leased territories and ports valid in the displayed year. Optional; maps that omit it draw none. */
+  foreign?: ForeignYear | null;
   mode: MapMode;
   layers: Record<LayerId, LayerSetting>;
   layerOrder: LayerId[];
@@ -54,12 +59,17 @@ function withColors(fc: GeoJSON.FeatureCollection | null | undefined, key: strin
 }
 
 export default function AtlasMap({
-  payload, mode, layers, layerOrder, selectedPolity, onSelectPolity, onMapReady, overlays, populationDensity,
+  payload, foreign, mode, layers, layerOrder, selectedPolity, onSelectPolity, onMapReady, overlays, populationDensity,
   initialView = { center: [108, 34], zoom: 3.2 }, showControls = true, interactive = true, lang = "zh", className, testId,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
-  const markersRef = useRef<{ labels: MarkerSet; cities: MarkerSet; events: MarkerSet } | null>(null);
+  const markersRef = useRef<{ labels: MarkerSet; cities: MarkerSet; events: MarkerSet; fiSpheres: MarkerSet; fiTerritories: MarkerSet; fiPorts: MarkerSet } | null>(null);
+  const foreignRef = useRef<ForeignYear | null | undefined>(foreign);
+  foreignRef.current = foreign;
+  const yearRef = useRef<number | undefined>(payload?.year);
+  yearRef.current = payload?.year;
+  const popupRef = useRef<maplibregl.Popup | null>(null);
   const [ready, setReady] = useState(false);
   const [cursor, setCursor] = useState<{ lng: number; lat: number } | null>(null);
   const basemap = useBasemap();
@@ -109,15 +119,43 @@ export default function AtlasMap({
         hovered.current = null;
         map.getCanvas().style.cursor = "";
       });
+      const showPopup = (lngLat: maplibregl.LngLatLike, content: HTMLElement) => {
+        popupRef.current?.remove();
+        popupRef.current = new maplibregl.Popup({ offset: 10, maxWidth: "340px", closeButton: true }).setLngLat(lngLat).setDOMContent(content).addTo(map);
+      };
       map.on("click", (e) => {
+        const fy = foreignRef.current;
+        if (fy) {
+          // queryRenderedFeatures flattens nested properties to strings, so look the full records up by id
+          const hits = map.queryRenderedFeatures(e.point, { layers: FOREIGN_CLICK_LAYERS.filter((id) => map.getLayer(id)) });
+          const pointHit = hits.find((h) => h.layer.id !== "fi-sphere-wash");
+          if (pointHit) {
+            const full = fy.points.features.find((f) => f.properties.id === pointHit.properties?.id)?.properties;
+            if (full) {
+              showPopup((pointHit.geometry as GeoJSON.Point).coordinates as [number, number], pointPopup(full as ForeignPointProps, fy, yearRef.current ?? 0));
+              return;
+            }
+          }
+          const ids = new Set(hits.filter((h) => h.layer.id === "fi-sphere-wash").map((h) => h.properties?.id));
+          const spheres = fy.spheres.features.filter((f) => ids.has(f.properties.id)).map((f) => f.properties as SphereProps);
+          if (spheres.length) showPopup(e.lngLat, spherePopup(spheres, fy));
+        }
         const hits = map.queryRenderedFeatures(e.point, { layers: ["terr-fill", "modern-claim-fill", "modern-control-fill"] });
         const p = hits[0]?.properties as TerritoryProps | undefined;
         onSelectRef.current?.(p ? (p.polity_name_zh ?? p.name_zh) : null, p);
       });
+      for (const id of ["fi-terr-ring", "fi-terr-solid", "fi-port"])
+        if (map.getLayer(id)) {
+          map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+          map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+        }
       markersRef.current = {
         labels: new MarkerSet(map, 2),
         cities: new MarkerSet(map, 2),
         events: new MarkerSet(map, 2),
+        fiSpheres: new MarkerSet(map, 2),
+        fiTerritories: new MarkerSet(map, 2),
+        fiPorts: new MarkerSet(map, 2),
       };
       setReady(true);
       if (showControls) perfState.map = map;
@@ -135,6 +173,10 @@ export default function AtlasMap({
       markersRef.current?.labels.destroy();
       markersRef.current?.cities.destroy();
       markersRef.current?.events.destroy();
+      markersRef.current?.fiSpheres.destroy();
+      markersRef.current?.fiTerritories.destroy();
+      markersRef.current?.fiPorts.destroy();
+      popupRef.current?.remove();
       map.remove();
       perfCount("mapRemoves");
       mapRef.current = null;
@@ -194,6 +236,37 @@ export default function AtlasMap({
   }, [ready, payload, territories, modernControl]);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (foreign) registerPowerPatterns(map, foreign.powers); // images first, so the pattern expression never misses
+    setData("foreign-spheres", foreign?.spheres as GeoJSON.FeatureCollection | undefined);
+    setData("foreign-points", foreign?.points as GeoJSON.FeatureCollection | undefined);
+    popupRef.current?.remove();
+    const ms = markersRef.current;
+    if (!ms) return;
+    ms.fiSpheres.update(
+      (foreign?.spheres.features ?? []).map((f) => ({
+        id: f.properties.id, lngLat: f.properties.label, className: "atlas-label atlas-label--foreign",
+        text: lang === "en" ? f.properties.name_en : f.properties.name_zh, color: f.properties._color, rank: 1,
+      })),
+    );
+    ms.fiTerritories.update(
+      (foreign?.points.features ?? []).filter((f) => f.properties.layer === "foreign_territory").map((f) => ({
+        id: f.properties.id, lngLat: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+        className: "atlas-label atlas-label--foreign", text: lang === "en" ? f.properties.name_en : f.properties.name_zh,
+        color: f.properties._color, rank: 0, offset: [0, 16] as [number, number],
+      })),
+    );
+    ms.fiPorts.update(
+      (foreign?.points.features ?? []).filter((f) => f.properties.layer === "treaty_port").map((f) => ({
+        id: f.properties.id, lngLat: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+        className: "atlas-label atlas-label--port", text: lang === "en" ? f.properties.name_en : f.properties.name_zh,
+        rank: 2, offset: [0, 12] as [number, number],
+      })),
+    );
+  }, [ready, foreign, lang]);
+
+  useEffect(() => {
     if (!ready) return;
     setData("overlay-a", asFC(overlays?.a));
     setData("overlay-b", asFC(overlays?.b));
@@ -216,9 +289,18 @@ export default function AtlasMap({
           const base = (spec.paint as Record<string, unknown> | undefined)?.["line-width"];
           op(spec.id, "line-opacity", s.opacity);
           if (typeof base === "number") op(spec.id, "line-width", base * s.width);
-          if (s.color && !spec.id.startsWith("terr") && !spec.id.startsWith("modern")) op(spec.id, "line-color", s.color);
+          if (s.color && !spec.id.startsWith("terr") && !spec.id.startsWith("modern") && !spec.id.startsWith("fi-")) op(spec.id, "line-color", s.color);
         }
       }
+    }
+    // fills and circles are not covered by the line loop above
+    const fs = layers.foreign_spheres?.opacity ?? 1;
+    op("fi-sphere-wash", "fill-opacity", FOREIGN_FILL_OPACITY.wash * fs);
+    op("fi-sphere-hatch", "fill-opacity", FOREIGN_FILL_OPACITY.hatch * fs);
+    for (const [id, lid] of [["fi-terr-ring", "foreign_territories"], ["fi-terr-solid", "foreign_territories"], ["fi-port", "treaty_ports"]] as const) {
+      const o = layers[lid]?.opacity ?? 1;
+      op(id, "circle-opacity", o);
+      op(id, "circle-stroke-opacity", o);
     }
     const t = layers.territories;
     // map-mode specific territory styling
@@ -256,6 +338,10 @@ export default function AtlasMap({
     markersRef.current?.labels.setDensity(t.visible ? dens[t.labels] : 0);
     markersRef.current?.cities.setDensity(layers.cities.visible ? dens[layers.cities.labels] : 0);
     markersRef.current?.events.setDensity(layers.events.visible ? 3 : 0);
+    for (const [set, id] of [["fiSpheres", "foreign_spheres"], ["fiTerritories", "foreign_territories"], ["fiPorts", "treaty_ports"]] as const) {
+      const l = layers[id];
+      markersRef.current?.[set].setDensity(l?.visible ? dens[l.labels] : 0);
+    }
   }, [ready, mode, layers, payload?.modern]);
 
   // layer order

@@ -20,3 +20,8 @@ data/validated/
 frontend/dist-profile/
 frontend/dist-baseline/
 perf/results/*.tmp
+
+# local tooling
+.idea/
+*.egg-info/
+Claude outputs/

@@ -28,7 +28,10 @@ export type LayerId =
   | "walls"
   | "canals"
   | "routes"
-  | "events";
+  | "events"
+  | "foreign_spheres"
+  | "foreign_territories"
+  | "treaty_ports";
 
 export interface LayerSetting {
   visible: boolean;
@@ -57,6 +60,14 @@ export const LAYER_GROUPS: { id: string; zh: string; en: string; layers: { id: L
       { id: "modern_lakes", zh: "现代湖泊（参考）", en: "Modern lakes (reference)" },
       { id: "coastline", zh: "现代海岸线（参考）", en: "Modern coastline (reference)" },
       { id: "physical_regions", zh: "山脉与沙漠", en: "Mountains & deserts" },
+    ],
+  },
+  {
+    id: "foreign", zh: "列强在华（1842—）", en: "Foreign powers in China (1842–)",
+    layers: [
+      { id: "foreign_spheres", zh: "势力范围（不是领土）", en: "Spheres of influence (not territory)" },
+      { id: "foreign_territories", zh: "租借地与割让地", en: "Leased & ceded territories" },
+      { id: "treaty_ports", zh: "通商口岸", en: "Treaty ports" },
     ],
   },
   {
@@ -90,12 +101,28 @@ const DEFAULT_LAYERS: Record<LayerId, LayerSetting> = {
   canals: { visible: true, opacity: 1, width: 1, color: null, labels: "off" },
   routes: { visible: false, opacity: 0.8, width: 1, color: null, labels: "off" },
   events: { visible: true, opacity: 1, width: 1, color: null, labels: "off" },
+  foreign_spheres: { visible: true, opacity: 1, width: 1, color: null, labels: "normal" },
+  foreign_territories: { visible: true, opacity: 1, width: 1, color: null, labels: "normal" },
+  treaty_ports: { visible: false, opacity: 1, width: 1, color: null, labels: "normal" },
 };
 
 export const LAYER_ORDER_DEFAULT: LayerId[] = [
-  "physical_regions", "paleo_sea", "territories", "regions", "modern_lakes", "lakes", "modern_rivers",
-  "coastline", "rivers_hist", "routes", "canals", "walls", "yellow_river", "cities", "events",
+  "physical_regions", "paleo_sea", "territories", "regions", "foreign_spheres", "modern_lakes", "lakes", "modern_rivers",
+  "coastline", "rivers_hist", "routes", "canals", "walls", "yellow_river", "cities", "treaty_ports", "foreign_territories", "events",
 ];
+
+/** Settings saved by an older build do not know about layers added later. Keep the saved order and
+ *  slot every unknown layer in right after the layer that precedes it in the default order. */
+export function mergeLayerOrder(saved: readonly string[] | undefined): LayerId[] {
+  const known = new Set<string>(LAYER_ORDER_DEFAULT);
+  const order = (saved ?? []).filter((id, i, a) => known.has(id) && a.indexOf(id) === i) as LayerId[];
+  LAYER_ORDER_DEFAULT.forEach((id, i) => {
+    if (order.includes(id)) return;
+    const prev = i > 0 ? order.indexOf(LAYER_ORDER_DEFAULT[i - 1]) : -1;
+    order.splice(prev + 1, 0, id);
+  });
+  return order;
+}
 
 interface AtlasState {
   year: number;
@@ -197,6 +224,12 @@ export const useAtlas = create<AtlasState>()(
           };
         }
       }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<AtlasState>;
+        const layers = { ...DEFAULT_LAYERS };
+        for (const id of Object.keys(DEFAULT_LAYERS) as LayerId[]) if (p.layers?.[id]) layers[id] = { ...DEFAULT_LAYERS[id], ...p.layers[id] };
+        return { ...current, ...p, layers, layerOrder: mergeLayerOrder(p.layerOrder) };
+      },
       partialize: (s) => ({
         year: s.year, speed: s.speed, source: s.source, mapMode: s.mapMode, modernView: s.modernView,
         lang: s.lang, layers: s.layers, layerOrder: s.layerOrder,

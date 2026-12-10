@@ -234,3 +234,132 @@ export interface TimelineEvent {
   category: string;
   course_change: boolean;
 }
+
+// ---------------------------------------------------------------- foreign spheres of influence (late Qing)
+
+export type ForeignPowerId = "britain" | "russia" | "germany" | "france" | "japan" | "portugal" | "shared";
+export type SphereKind = "sphere" | "railway_sphere" | "divided" | "interest" | "treaty_restraint";
+export type ForeignPointKind = "cession" | "leased_territory" | "treaty_administration" | "treaty_port";
+
+export interface ForeignPower {
+  name_zh: string;
+  name_en: string;
+  color: string;
+}
+
+export interface ForeignInstrument {
+  id: string;
+  date: string;
+  name_zh: string;
+  name_en: string;
+  parties: string[];
+  type: string;
+  summary_zh: string;
+  sources: string[];
+}
+
+export interface ForeignSource {
+  kind: string;
+  title: string;
+  url: string;
+  citation: string;
+}
+
+/** Provenance fields shared by every feature of the layer (see data/curated/foreign_influence.json). */
+export interface ForeignProvenance {
+  id: string;
+  name_zh: string;
+  name_en: string;
+  valid_from: number;
+  valid_to: number;
+  notes_zh: string | null;
+  instrument_ids?: string[];
+  temporal_precision: string;
+  spatial_precision: string;
+  confidence_level: string;
+  reconstruction_method: string;
+  data_label: string;
+  is_territory: false;
+  control_type: null;
+  counts_in_polity_area: false;
+  source_id: string;
+  source_ids: string[];
+  source_url: string;
+  citation: string;
+  license: string;
+}
+
+export interface SphereProps extends ForeignProvenance {
+  layer: "foreign_sphere";
+  kind: SphereKind;
+  power: ForeignPowerId;
+  powers: ForeignPowerId[];
+  provinces: string[];
+  partial_provinces: string[];
+  basis_zh: string;
+  /** A point inside the polygon, for the label. */
+  label: [number, number];
+}
+
+export interface ForeignPhase {
+  from: number;
+  to: number;
+  holder: ForeignPowerId;
+  status_zh: string;
+}
+
+export interface ForeignPointProps extends ForeignProvenance {
+  layer: "foreign_territory" | "treaty_port";
+  kind: ForeignPointKind;
+  /** Leased / ceded territories only. */
+  phases?: ForeignPhase[];
+  area_km2?: number | null;
+  area_source?: string | null;
+  /** Treaty ports only. */
+  treaty?: string;
+  treaty_year?: number;
+  effective_year?: number | null;
+  year_basis?: string;
+  /** Filled in by `foreignForYear` for the selected year. */
+  holder?: ForeignPowerId;
+  status_zh?: string;
+}
+
+export interface ForeignInfluence {
+  meta: {
+    id: string;
+    title_zh: string;
+    title_en: string;
+    version: string;
+    verified_on: string;
+    scope_zh: string;
+    warning_zh: string;
+    warning_en: string;
+    year_rule: string;
+    license: string;
+    data_labels: string[];
+  };
+  year_range: [number, number];
+  powers: Record<ForeignPowerId, ForeignPower>;
+  instruments: Record<string, ForeignInstrument>;
+  sources: Record<string, ForeignSource>;
+  geometry_snapshot: string;
+  spheres: FeatureCollection<Geometry, SphereProps>;
+  points: FeatureCollection<Geometry, ForeignPointProps>;
+}
+
+/** The slice of `ForeignInfluence` that is valid in one year. */
+export interface ForeignYear {
+  /** Reference data for popups and the legend (shared with the cached payload, not copied). */
+  powers: ForeignInfluence["powers"];
+  instruments: ForeignInfluence["instruments"];
+  sources: ForeignInfluence["sources"];
+  warning_zh: string;
+  spheres: FeatureCollection<Geometry, SphereProps & { _color: string }>;
+  points: FeatureCollection<Geometry, ForeignPointProps & { _color: string }>;
+  /** Powers that have at least one sphere / point on the map this year (legend). */
+  spherePowers: ForeignPowerId[];
+  pointPowers: ForeignPowerId[];
+  hasPorts: boolean;
+  hasTerritories: boolean;
+}

@@ -17,7 +17,7 @@ const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: 
 export const SOURCE_IDS = [
   "land", "physical", "ref-rivers", "ref-lakes", "ref-coast", "territories", "regions", "paleo-sea", "lakes-hist",
   "rivers-hist", "yellow-river", "yr-mouths", "walls", "canals", "routes", "modern-claim", "modern-control",
-  "modern-disputed", "maritime", "overlay-a", "overlay-b", "overlay-diff",
+  "modern-disputed", "maritime", "foreign-spheres", "foreign-points", "overlay-a", "overlay-b", "overlay-diff",
 ] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
@@ -51,6 +51,20 @@ export const CONFIDENCE_COLOR: ExpressionSpecification = [
   "high", CONFIDENCE_COLORS.high, "medium", CONFIDENCE_COLORS.medium, "low", CONFIDENCE_COLORS.low,
   CONFIDENCE_COLORS.unknown,
 ];
+
+const POWER_KEYS = ["britain", "russia", "germany", "france", "japan", "portugal", "shared"] as const;
+const SPHERE_HATCH = [
+  "match", ["get", "power"],
+  ...POWER_KEYS.flatMap((k) => [k, `pat-fi-${k}`]),
+  "pat-fi-shared",
+] as unknown as ExpressionSpecification;
+const IS_TERRITORY_POINT: ExpressionSpecification = ["==", ["get", "layer"], "foreign_territory"];
+const IS_PORT: ExpressionSpecification = ["==", ["get", "layer"], "treaty_port"];
+/** Dotted outline for claims that are weaker than a sphere (special interest, mutual restraint). */
+const SOFT_SPHERE: ExpressionSpecification = ["in", ["get", "kind"], ["literal", ["interest", "treaty_restraint"]]];
+
+export const FOREIGN_FILL_OPACITY = { wash: 0.1, hatch: 0.7 } as const;
+export const FOREIGN_CLICK_LAYERS = ["fi-terr-ring", "fi-terr-solid", "fi-port", "fi-sphere-wash"] as const;
 
 /** All map layers, grouped by the LayerId that controls them (see atlasStore). */
 export function layerSpecs(): Record<string, LayerSpecification[]> {
@@ -127,6 +141,39 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
         id: "maritime-line", type: "line", source: "maritime",
         paint: { "line-color": "#a0352b", "line-width": 2.4 },
         layout: { "line-cap": "butt" },
+      },
+    ],
+    foreign_spheres: [
+      // spheres of influence are diplomatic claims, not territory: hatching + dashed outline, never a solid fill
+      { id: "fi-sphere-wash", type: "fill", source: "foreign-spheres", paint: { "fill-color": ["get", "_color"], "fill-opacity": FOREIGN_FILL_OPACITY.wash } },
+      { id: "fi-sphere-hatch", type: "fill", source: "foreign-spheres", paint: { "fill-pattern": SPHERE_HATCH, "fill-opacity": FOREIGN_FILL_OPACITY.hatch } },
+      {
+        id: "fi-sphere-line", type: "line", source: "foreign-spheres", filter: ["!", SOFT_SPHERE],
+        paint: { "line-color": ["get", "_color"], "line-width": 2, "line-dasharray": [5, 2], "line-opacity": 0.95 },
+      },
+      {
+        id: "fi-sphere-line-soft", type: "line", source: "foreign-spheres", filter: SOFT_SPHERE,
+        paint: { "line-color": ["get", "_color"], "line-width": 1.6, "line-dasharray": [1, 2.2], "line-opacity": 0.95 },
+        layout: { "line-cap": "round" },
+      },
+    ],
+    treaty_ports: [
+      {
+        id: "fi-port", type: "circle", source: "foreign-points", filter: IS_PORT,
+        paint: { "circle-radius": 3.8, "circle-color": "#3b4a52", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.3 },
+      },
+    ],
+    foreign_territories: [
+      // leased: hollow ring (the land is still Chinese, only administration is leased); ceded: solid dot
+      {
+        id: "fi-terr-ring", type: "circle", source: "foreign-points",
+        filter: ["all", IS_TERRITORY_POINT, ["==", ["get", "kind"], "leased_territory"]],
+        paint: { "circle-radius": 6.5, "circle-color": "#ffffff", "circle-stroke-color": ["get", "_color"], "circle-stroke-width": 3 },
+      },
+      {
+        id: "fi-terr-solid", type: "circle", source: "foreign-points",
+        filter: ["all", IS_TERRITORY_POINT, ["!=", ["get", "kind"], "leased_territory"]],
+        paint: { "circle-radius": 6, "circle-color": ["get", "_color"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
       },
     ],
     regions: [

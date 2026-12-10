@@ -172,6 +172,20 @@ def reference(zoom: float | None = ZoomQ, store: AtlasStore = Depends(store_dep)
             "notice_zh": "现代参考水系与海岸线（Natural Earth，约2010年代），不代表任何历史时期。"}
 
 
+@app.get("/api/foreign-influence", tags=["map"])
+def foreign_influence(year: int | None = Query(None, description="historical year; omit for the whole dataset"),
+                      store: AtlasStore = Depends(store_dep)):
+    """Foreign spheres of influence, leased territories, cessions and treaty ports (late Qing – 1949).
+
+    Static, year-independent payload (the client filters by year). Spheres are diplomatic claims drawn as province-level
+    proxies; they are NOT territory and are excluded from every polity area statistic.
+    """
+    from ..services import foreign_influence as fi
+    payload = fi.get_payload(store)
+    body = payload if year is None else fi.for_year(payload, validate_year(year))
+    return JSONResponse(body, headers={"Cache-Control": "public, max-age=3600"})
+
+
 @app.get("/api/territories/{year}", tags=["political"])
 def territories(year: int = Depends(year_dep), source: str = SourceQ, bbox: str | None = BBoxQ,
                 zoom: float | None = ZoomQ, control_types: str | None = None,

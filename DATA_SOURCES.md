@@ -13,7 +13,7 @@
 | `toolbay` | cnhistory / 山河时序（keosu，抽取自 toolbay.cc） | ✅ 已下载，commit `083c5ecedc18` | **未声明** | **否** | 仅限研究的第三源：643 个年度区间（前772—2017），覆盖春秋 |
 | `ne` | Natural Earth 1:10m / 1:50m（5.2.0-pre） | ✅ 已下载（GitHub 镜像），commit `ca96624a56bd` | 公有领域 | 是 | 现代参考水系、湖泊、海岸线、陆地底图、山脉沙漠、实际管辖国界、争议区 |
 | `ne_chn` | Natural Earth 中国视角（`*_countries_chn`、`maritime_indicator_chn`） | ✅ 同上 | 公有领域 | 是 | 现代官方地图展示口径（台湾、藏南、港澳、南海断续线） |
-| `curated` | 本项目整理表 | ✅ | CC BY 4.0（每条带出处） | 是 | 黄河事件与流路分期、户籍/普查人口、时期与政权存续年表 |
+| `curated` | 本项目整理表 | ✅ | CC BY 4.0（每条带出处） | 是 | 黄河事件与流路分期、户籍/普查人口、时期与政权存续年表、列强在华势力范围 |
 | `chgis` | CHGIS V6（哈佛/复旦） | ❌ `dataverse.harvard.edu` 被网络拦截 | 学术非商业，**禁止再分发** | 否 | 已写本机获取说明（`scripts/download/manual_sources.md`） |
 | `tan_atlas` | 谭其骧主编《中国历史地图集》 | — 无开放矢量版本 | 版权所有 | 否 | 仅作参考（江山时序以其为核对依据） |
 | `hydrosheds` | HydroSHEDS / HydroRIVERS / HydroLAKES | ❌ `data.hydrosheds.org` 被拦截 | 署名免费 | 是 | 可选（高分辨率现代水系） |
@@ -71,6 +71,15 @@
 - `yellow_river_periods.json`：13 个流路分期，以及每期可用几何的匹配状态（相符/不符/现代近似/无数据）。
 - `population.json`：31 条户籍登记或人口普查数，每条带出处；古代数字是登记户口，不是人口估计。
 - `periods.json`：时期与政权存续年表（含并存政权）。
+- `foreign_influence.json`（2026-12-10 核对）：1842 年起列强在华的**势力范围**（10 项）、**租借地/割让地**（9 处，点状）和**通商口岸**（42 处，点状），
+  另有 28 份条约或照会和 46 条出处。每个要素都带 `source_id`、`source_url`、`citation`、`license`、`valid_from/valid_to`、`temporal_precision`、
+  `spatial_precision`、`confidence_level`、`reconstruction_method`、`data_label`、`notes`。
+  - 事实依据是公开的条约文本和所引二手文献，**只转述，不抄录原文**；条约文本优先（GHDI、FRUS、英国外交部条约集、Hansard、USC 条约库等），
+    维基百科只在有第二个来源相互印证时才采用，并在弹窗中标为“仅作旁证”。已知维基“通商口岸列表”有错误（例如把沙市记为 1876、把宁波记为 1896），均已避开。
+  - 势力范围多边形不是条约划定的边界（条约大多没有精确边界），而是用江山时序晚清省界断面（`s_qing_g`，1898—1912）按条约所指省份拼合的**省级近似**，
+    标为 Approximate；英国的长江流域范围从未被明确划定，置信度为低，不含浙江和河南。
+  - 势力范围、租借地和口岸一律 `is_territory:false`、`counts_in_polity_area:false`、`control_type:null`，不进入任何政权面积和统计（有测试保证）。
+  - 年份规则：按“年”处理，`valid_from` 是显示的第一年，`valid_to` 不含；某事物年中结束仍显示到当年；更替当年归新的持有方。
 
 ## 3. 实测命令
 
