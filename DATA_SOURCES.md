@@ -44,11 +44,21 @@
 - 地址：https://github.com/aourednik/historical-basemaps ；作者 André Ourednik。GeoJSON，EPSG:4326。
 - 字段：`NAME`、`SUBJECTO`（行使权力的宗主/殖民国）、`PARTOF`、`BORDERPRECISION`（1 近似、2 较精确、3 国际法确定）。
 - 时间：单年断面。本项目把每个断面沿用到下一断面，并返回“断面年份/相差年数”。
-- 验证发现的标签错误（保留原值、在界面和报告中标出）：
-  - `world_700`：中国标为 “Sui Empire”（隋亡于 618 年）；
-  - `world_1200`：金朝疆域被标为 “Liao”（辽亡于 1125 年）；
-  - `world_1914`：仍标 “Manchu Empire”（清亡于 1912 年）；
-  - `world_1960`：仍把西藏画成独立政权。
+- 中文名按**断面年份**翻译，上游错误在读取时更正（`backend/atlas/models/hb_labels.py`，不改动已建数据，不需要重建）：
+  - 同名异代：`Jin` 在 266—316 为西晋、317—420 为东晋、1115—1234 才是金（此前 300/400 年断面被误译为“金”，
+    出现“金在十六国期间”）；`Han`、`Song`、`Qin`、`Tibet`、`Mongol Empire`、`Manchu Empire`、`Taiwan`、`China`
+    等同样按年代取名。
+  - 上游标错（保留原英文名，界面横幅与政权详情写明“已更正上游标注：A → B”）：`world_500` “Jin Empire”→南齐；
+    `world_700` “Sui Empire”→唐（隋亡于 618 年）；`world_900` “Tibetan Empire”→吐蕃诸部；`world_1000` “Xixia”
+    →党项（定难军）；`world_1200` “Liao”→金、“Mongol Empire”→蒙古诸部；`world_1400` “Great Khanate”→“明 / 北元
+    （原数据未分）”、“Mongol Empire”→北元、西藏不再列为蒙古属地；`world_1700` “Dutch Formosa”→台湾（清）；
+    `world_1914` “Manchu Empire”→中华民国；`world_700` 的 Paekche/Koguryo→新罗/高句丽故地；
+    `world_1650` 的大肚王国不再列为清属地。
+  - 台湾、西藏、新疆、东北、香港在原数据中单列：按时期标注所属政权（清/日本/中华民国/中国），不改变图形。
+- 单年断面被沿用到下一断面时，在所选年份已不存在（或尚未建立）的政权**保留图形但标为“旧断面”**：灰色斜线、
+  标签改为“隋（618年已终）”，政权列表和详情写明原因；标注与断面年份本身不符的（如 700 年断面里的 Sasanian
+  Empire）标“原数据误标”。1949 年后沿用的“中华民国”断面改称“中国”。江山时序、Toolbay 里**不会与同名国家混淆**
+  的朝代名（隋、辽、金、元、明、清、新、两汉、两晋等）若超出自身年代同样标出；秦、魏、宋、晋等同名诸侯国不判。
 - 春秋战国只有一个 “Zhou states” 面，不区分诸侯国。
 
 ### Toolbay / cnhistory（仅限研究）

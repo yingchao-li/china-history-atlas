@@ -50,6 +50,13 @@ export interface TerritoryProps {
   label?: [number, number];
   label_issue?: string | null;
   notes?: string | null;
+  /** upstream English name when the Chinese label corrects a known error of the source */
+  label_corrected_from?: string | null;
+  /** shown from a carried-forward snapshot although the polity does not exist in the requested year */
+  stale?: boolean;
+  stale_since?: number;
+  stale_kind?: "ended" | "not_yet" | "mislabelled";
+  stale_note_zh?: string;
   [k: string]: unknown;
 }
 
@@ -301,6 +308,10 @@ export interface PolitySummary {
   confidence_level: string;
   color: string | null;
   existence: Period | null;
+  stale?: boolean;
+  stale_note_zh?: string | null;
+  label_corrected_from?: string | null;
+  label_note_zh?: string | null;
 }
 
 export interface CoverageInfo {

@@ -287,9 +287,9 @@ docs/            架构说明、界面设计说明、验证报告、README 截�
 ## 测试
 
 ```bash
-make test-backend      # 171 项 pytest
-make test-frontend     # tsc 类型检查 + 74 项 vitest
-make e2e               # 17 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+make test-backend      # 232 项 pytest
+make test-frontend     # tsc 类型检查 + 77 项 vitest
+make e2e               # 19 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
 ```
 
 更新 README 截图（先 `npx vite build` 并在 `:8000` 启动 API；用 `cwebp` 转 WebP，没有时退回 Python Pillow）：

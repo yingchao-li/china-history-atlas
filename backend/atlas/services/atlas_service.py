@@ -12,7 +12,8 @@ from ..gis.compare import polygon_metrics
 from ..gis.geometry import geodesic_area_km2
 from ..models.enums import COUNTS_AS_DIRECT, COUNTS_AS_INFLUENCE, CONTROL_LABELS_ZH, ControlType
 from ..temporal.calendar import MAX_YEAR, MIN_YEAR, count_years, format_year, in_interval, validate_year
-from .polities import canonical_key, periods
+from ..models.hb_labels import join_notes
+from .polities import canonical_key, label_ranges, periods
 from .store import AtlasStore, Feat, Resolution, filter_bbox, to_fc
 
 TERRITORY_PROPS = {
@@ -20,7 +21,8 @@ TERRITORY_PROPS = {
     "parent_polity_zh", "role_raw", "control_type", "control_basis", "is_main", "color", "valid_from",
     "valid_to", "data_year", "temporal_precision", "spatial_precision", "confidence_level",
     "reconstruction_method", "area_km2", "label_issue", "labels_in_patch", "polity_assignment", "notes",
-    "border_precision", "anchor", "redistributable", "label",
+    "border_precision", "anchor", "redistributable", "label", "label_corrected_from", "stale", "stale_note_zh",
+    "stale_since", "stale_kind",
 }
 CONTROL_VALUES = {c.value for c in ControlType}
 
@@ -63,10 +65,107 @@ def resolve(store: AtlasStore, year: int, source: str = "auto", layer: str = "te
     return store.resolve(source, year, layer)
 
 
+NOMINAL_YEARS = 12  # a single-year snapshot stands for "about that year": a polity founded or ended a few years off counts
+
+
+def for_year(store: AtlasStore, feats: list[Feat], res: Resolution, year: int) -> list[Feat]:
+    """Flag polities that a single-year snapshot shows although they do not exist in `year`.
+
+    Snapshot sources (historical-basemaps) reuse one nominal year until the next snapshot, e.g. 600 → 699, and a
+    snapshot can also be off by a few years at its own date (汉赵 drawn for 300, founded 304). Such a feature gets
+    ``stale`` and a note; the geometry is kept (it is the best this source has) and the map draws it as outdated.
+    Labels whose meaning near the data year is unknown or ambiguous (homonyms such as the state 秦, 刘宋, or peoples
+    such as 回鹘诸部) are left alone.
+    """
+    dy = res.data_year
+    if dy is None:
+        return _check_interval(store, feats, res)
+    out = []
+    for f in feats:
+        f = _successor(f, dy, year)
+        lab = f.props.get("polity_name_zh") or f.props.get("name_zh")
+        ranges = label_ranges(store, lab)
+        if not ranges or any(a <= year <= b for a, b in ranges):
+            out.append(f)
+            continue
+        near = [r for r in ranges if r[0] - NOMINAL_YEARS <= dy <= r[1] + NOMINAL_YEARS]
+        p = dict(f.props)
+        p["stale"] = True
+        if not near:
+            # the source's label does not fit its own snapshot year either (e.g. Sasanian Empire drawn for 700)
+            span = "、".join(f"{fmt_year(a)}—{fmt_year(b)}" for a, b in ranges)
+            p["stale_kind"] = "mislabelled"
+            p["stale_note_zh"] = f"原数据标注有误：{lab}存续于{span}，与{fmt_year(dy)}断面不符"
+            out.append(Feat(p, f.geom))
+            continue
+        end = max(b for _, b in near)
+        start = min(a for a, _ in near)
+        snap = f"{fmt_year(dy)}断面" if year == dy else f"沿用{fmt_year(dy)}断面"
+        if year > end:
+            p["stale_kind"] = "ended"
+            p["stale_since"] = end
+            p["stale_note_zh"] = f"{lab}已于{fmt_year(end)}终结，{fmt_year(year)}不存在（{snap}）"
+        else:
+            p["stale_kind"] = "not_yet"
+            p["stale_note_zh"] = f"{lab}{fmt_year(start)}才建立，{fmt_year(year)}尚不存在（{snap}）"
+        out.append(Feat(p, f.geom))
+    return out
+
+
+# Dynasty names that are never homonyms in the sources (unlike 秦, 魏, 宋, 晋, 周, 唐 …, which also name
+# Warring-States states, Southern dynasties or Five-Dynasties regimes)
+UNAMBIGUOUS = {"新", "西汉", "东汉", "西晋", "东晋", "北魏", "隋", "武周", "辽", "北宋", "南宋", "西夏", "金", "元",
+               "明", "南明", "北元", "后金", "清"}
+
+
+def _check_interval(store: AtlasStore, feats: list[Feat], res: Resolution) -> list[Feat]:
+    """Interval sources (江山时序 phases, Toolbay years): flag an unambiguous dynasty name outside its own dates."""
+    if res.valid_from is None or res.valid_to is None:
+        return feats
+    lo, hi = res.valid_from - 1, res.valid_to  # one year of slack for transition years
+    out = []
+    for f in feats:
+        lab = f.props.get("polity_name_zh") or f.props.get("name_zh")
+        ranges = label_ranges(store, lab) if lab in UNAMBIGUOUS else []
+        if not ranges or any(a <= hi and lo <= b for a, b in ranges):
+            out.append(f)
+            continue
+        p = dict(f.props)
+        p["stale"] = True
+        p["stale_kind"] = "mislabelled"
+        span = "、".join(f"{fmt_year(a)}—{fmt_year(b)}" for a, b in ranges)
+        p["stale_note_zh"] = f"数据源标注与时间不符：{lab}存续于{span}"
+        out.append(Feat(p, f.geom))
+    return out
+
+
+# The same country under a new government: the outline of an older snapshot still stands, only the name changes.
+SUCCESSORS = {"中华民国": (1949, "中国", "1949年中华人民共和国成立，此为{dy}断面沿用；疆域图形未更新")}
+
+
+def _successor(f: Feat, dy: int, year: int) -> Feat:
+    hit = [k for k in ("name_zh", "polity_name_zh", "parent_polity_zh") if f.props.get(k) in SUCCESSORS]
+    if not hit:
+        return f
+    since, new, note = SUCCESSORS[f.props[hit[0]]]
+    if not (dy < since <= year):
+        return f
+    p = dict(f.props)
+    for k in hit:
+        p[k] = new
+    note = note.format(dy=fmt_year(dy))
+    p["label_issue"] = join_notes([p.get("label_issue"), note])
+    return Feat(p, f.geom)
+
+
+def fmt_year(y: int) -> str:
+    return f"前{-y}年" if y < 0 else f"{y}年"
+
+
 def territories(store: AtlasStore, year: int, source: str = "auto", bbox=None, zoom=None,
                 control_types: set[str] | None = None) -> dict:
     res = resolve(store, year, source)
-    feats = store.snapshot_features(res)
+    feats = for_year(store, store.snapshot_features(res), res, year)
     if control_types:
         feats = [f for f in feats if f.props.get("control_type") in control_types]
     feats = filter_bbox(feats, bbox)
@@ -252,20 +351,42 @@ def polity_summary(store: AtlasStore, year: int, name: str, feats: list[Feat], r
                                 key=lambda c: {"low": 0, "unknown": 0, "medium": 1, "high": 2}.get(c, 0)),
         "color": main.get("color"),
         "existence": periods(store).get(key) if key else None,
+        "stale": any(f.props.get("stale") for f in feats),
+        "stale_note_zh": next((f.props["stale_note_zh"] for f in feats if f.props.get("stale_note_zh")), None),
+        "label_corrected_from": next((f.props["label_corrected_from"] for f in feats if f.props.get("label_corrected_from")), None),
+        "label_note_zh": next((f.props["label_issue"] for f in feats if f.props.get("label_issue")), None),
     }
 
 
 def polities_at(store: AtlasStore, year: int, source: str = "auto") -> dict:
     res = resolve(store, year, source)
-    feats = store.snapshot_features(res)
+    feats = for_year(store, store.snapshot_features(res), res, year)
     groups = _group_by_polity(feats)
     items = [polity_summary(store, year, k, v, res) for k, v in groups.items()]
     items.sort(key=lambda d: (not d["is_main"], -(d["influence_area_km2"] or 0)))
     return {"year": year, "resolution": res.as_dict(), "polities": items}
 
 
+def _hb_history_rows(store: AtlasStore, name: str) -> list[dict]:
+    """hb labels are corrected when read (models/hb_labels.py), so the catalog's stored names cannot be queried."""
+    rows = []
+    snaps = store.query("SELECT snapshot_id, valid_from, valid_to FROM snapshots WHERE source_id='hb' AND layer='territory' "
+                        "ORDER BY valid_from")
+    for sn in snaps:
+        agg: dict[str, list] = defaultdict(lambda: [0.0, 0])
+        for f in store.snapshot_by_id("hb", "territory", sn["snapshot_id"]):
+            if name in (f.props.get("polity_name_zh"), f.props.get("name_zh")):
+                a = agg[f.props.get("control_type")]
+                a[0] += f.props.get("area_km2") or 0
+                a[1] += 1
+        for ct, (area, n) in agg.items():
+            rows.append({"snapshot_id": sn["snapshot_id"], "valid_from": sn["valid_from"], "valid_to": sn["valid_to"],
+                         "control_type": ct, "area": area, "n": n})
+    return rows
+
+
 def polity_history(store: AtlasStore, name: str, source: str = "jiangshan") -> dict:
-    rows = store.query(
+    rows = _hb_history_rows(store, name) if source == "hb" else store.query(
         "SELECT snapshot_id, valid_from, valid_to, control_type, SUM(area_km2) area, COUNT(*) n FROM features "
         "WHERE source_id=? AND layer='territory' AND (polity_name_zh=? OR polity_name_en=? OR name_zh=?) "
         "GROUP BY snapshot_id, control_type ORDER BY valid_from", (source, name, name, name))
@@ -433,10 +554,21 @@ def search(store: AtlasStore, q: str, limit: int = 30) -> list[dict]:
             g = f.geom
             out.append({"type": "event", "name_zh": f.props["name_zh"], "year": f.props.get("event_year"),
                         "lon": g.x if g else None, "lat": g.y if g else None})
-    rows = store.query("SELECT polity_name_zh, MIN(valid_from) a FROM features WHERE layer='territory' AND "
-                       "polity_name_zh LIKE ? GROUP BY polity_name_zh ORDER BY a LIMIT 20", (f"%{q}%",))
-    for r in rows:
-        out.append({"type": "polity", "name_zh": r["polity_name_zh"], "year": r["a"]})
+    rows = store.query("SELECT polity_name_zh, MIN(valid_from) a FROM features WHERE layer='territory' AND source_id<>'hb' "
+                       "AND polity_name_zh LIKE ? GROUP BY polity_name_zh ORDER BY a LIMIT 20", (f"%{q}%",))
+    first: dict[str, int] = {r["polity_name_zh"]: r["a"] for r in rows}
+    # hb names are corrected when read (stored names such as 金 for the 晋 of 300 CE are wrong), so match those
+    from ..models.hb_labels import relabel
+    for r in store.query("SELECT DISTINCT f.name_en, f.polity_name_en, s.valid_from, s.data_year FROM features f JOIN snapshots s "
+                         "ON s.source_id=f.source_id AND s.snapshot_id=f.snapshot_id AND s.layer='territory' "
+                         "WHERE f.source_id='hb' AND f.layer='territory'"):
+        p = relabel({"name_en": r["name_en"], "polity_name_en": r["polity_name_en"], "valid_from": r["valid_from"],
+                     "data_year": r["data_year"]})
+        n = p.get("polity_name_zh")
+        if n and q in n and (n not in first or r["valid_from"] < first[n]):
+            first[n] = r["valid_from"]
+    for n, a in sorted(first.items(), key=lambda x: x[1])[:20]:
+        out.append({"type": "polity", "name_zh": n, "year": a})
     seen, uniq = set(), []
     for o in out:
         k = (o["type"], o["name_zh"], o.get("year"))

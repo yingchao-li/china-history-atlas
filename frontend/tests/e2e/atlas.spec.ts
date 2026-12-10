@@ -268,3 +268,42 @@ test("scenario 15 – population map mode: regional density within ±10 years, N
   await expect(popup).toContainText("10,487,567");
   await expect(popup).toContainText("有记载");
 });
+
+test("scenario 16 – labels fit the year: no 隋 in 784, no 金 in the Sixteen Kingdoms, outdated polities hatched and named as gone", async ({ page }) => {
+  await page.goto("/?perf=1");
+  type Perf = { store: { getState: () => { setSource: (s: string) => void } }; map: { jumpTo: (o: object) => void } };
+  await page.evaluate(() => (window as unknown as { __atlasPerf: Perf }).__atlasPerf.store.getState().setSource("hb"));
+  await goYear(page, "784");
+  await expect(page.getByTestId("snapshot-banner")).toContainText("historical-basemaps");
+  await expect(page.getByTestId("corrected-note")).toContainText("Sui Empire → 唐");
+  await page.evaluate(() => (window as unknown as { __atlasPerf: Perf }).__atlasPerf.map.jumpTo({ center: [105, 35], zoom: 3 }));
+  await page.waitForTimeout(600);
+  await expect(page.locator(".atlas-label:visible", { hasText: /^隋/ })).toHaveCount(0);
+  await expect(page.locator(".atlas-label:visible", { hasText: /^唐$/ })).toHaveCount(1);
+  // carried forward from 700: the Göktürk khaganate had ended in 744
+  await expect(page.getByTestId("stale-note")).toContainText("突厥");
+  await expect(page.getByTestId("mislabelled-note")).toContainText("Sasanian Empire");
+  await expect(page.locator(".atlas-label--stale:visible", { hasText: "突厥（744年已终）" })).toHaveCount(1);
+
+  await goYear(page, "350");
+  await expect(page.getByTestId("stale-note")).toContainText("西晋");
+  await expect(page.locator(".atlas-label:visible", { hasText: /^金/ })).toHaveCount(0);
+  await expect(page.locator(".atlas-label--stale:visible", { hasText: "西晋（316年已终）" })).toHaveCount(1);
+  await page.getByRole("tab", { name: "政权" }).click();
+  await page.getByTestId("polity-list").getByRole("button", { name: /西晋/ }).click();
+  await expect(page.getByTestId("polity-label-note")).toContainText("316年终结");
+});
+
+test("scenario 17 – the data-source note can be hidden, a chip brings it back, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/");
+  await goYear(page, "1000");
+  await expect(page.getByTestId("snapshot-banner")).toBeVisible();
+  await page.getByTestId("snapshot-banner-hide").click();
+  await expect(page.getByTestId("snapshot-banner")).toHaveCount(0);
+  await expect(page.getByTestId("snapshot-banner-chip")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("snapshot-banner-chip")).toBeVisible();
+  await expect(page.getByTestId("snapshot-banner")).toHaveCount(0);
+  await page.getByTestId("snapshot-banner-chip").click();
+  await expect(page.getByTestId("snapshot-banner")).toBeVisible();
+});

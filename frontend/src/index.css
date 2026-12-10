@@ -413,6 +413,12 @@ select.field {
     0 0 4px #fff,
     0 0 8px rgb(255 255 255 / 0.9);
 }
+.atlas-label--stale {
+  color: #8e8e93;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
 .atlas-label--port {
   font-size: 11px;
   font-weight: 500;

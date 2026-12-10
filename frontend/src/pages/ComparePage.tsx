@@ -167,7 +167,7 @@ function SideEditor({ label, side, onChange }: { label: string; side: Side; onCh
           <option value="">（全部政权并集）</option>
           {side.polity && !(pol.data?.polities ?? []).some((p) => p.name_zh === side.polity) && <option value={side.polity}>{side.polity}</option>}
           {(pol.data?.polities ?? []).map((p) => (
-            <option key={p.name_zh} value={p.name_zh}>{p.name_zh}</option>
+            <option key={p.name_zh} value={p.name_zh}>{p.name_zh}{p.stale ? "（旧断面，该年已不存在）" : ""}</option>
           ))}
         </select>
       </div>

@@ -385,6 +385,7 @@ export default function AtlasMap({
           : null;
     map.setFilter("terr-fill", filter as never);
     vis("terr-pattern", t.visible && mode !== "physical" && mode !== "uncertainty" && mode !== "population");
+    vis("terr-stale", t.visible && !regionalOn);
     vis("regions-line", layers.regions.visible || mode === "admin");
     op("terr-line", "line-opacity", (mode === "physical" ? 0.45 : 0.85) * t.opacity);
     // modern layers depend on the modern view in the payload
@@ -466,7 +467,12 @@ export default function AtlasMap({
     const plan = territoryLabelRanks(byArea.map((p) => ({ name: p.name_zh, isMain: p.is_main, area: p.area_km2 })));
     byArea.forEach((p, i) => {
       const { rank, tier } = plan[i];
-      labels.push({ id: p.id, lngLat: p.label!, className: `atlas-label atlas-label--${tier}`, text: lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh, rank });
+      const name = lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh;
+      // a polity carried forward from an older snapshot is named as gone, never as if it still existed
+      const text = !p.stale ? name
+        : p.stale_kind === "ended" && p.stale_since !== undefined ? `${name}（${formatYear(p.stale_since)}已终）`
+          : p.stale_kind === "not_yet" ? `${name}（尚未建立）` : `${name}（原数据误标）`;
+      labels.push({ id: p.id, lngLat: p.label!, className: `atlas-label atlas-label--${tier}${p.stale ? " atlas-label--stale" : ""}`, text, rank });
     });
     for (const f of (claimFeatures ?? []) as GeoJSON.Feature[]) {
       const p = f.properties as Record<string, unknown>;

@@ -108,6 +108,12 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
         filter: ["in", ["get", "control_type"], ["literal", PATTERNED_CONTROLS]],
         paint: { "fill-pattern": PATTERN_BY_CONTROL, "fill-opacity": 0.55 },
       },
+      // polities a carried-forward snapshot still shows although they no longer (or not yet) exist: grey hatch
+      {
+        id: "terr-stale", type: "fill", source: "territories",
+        filter: ["==", ["get", "stale"], true],
+        paint: { "fill-pattern": "pat-na", "fill-opacity": 0.7 },
+      },
       // a faint white casing under the borders keeps them crisp on every fill colour, as in Apple Maps
       {
         id: "terr-casing", type: "line", source: "territories",

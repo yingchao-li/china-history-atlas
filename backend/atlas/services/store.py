@@ -163,7 +163,12 @@ class AtlasStore:
                          (source_id, layer, snapshot_id))
         if not row:
             return []
-        return _load_feats(self.root / row[0]["path"])
+        feats = _load_feats(self.root / row[0]["path"])
+        if source_id == "hb" and layer == "territory":
+            # year-aware Chinese labels and visible corrections of upstream errors (also for data built earlier)
+            from ..models.hb_labels import relabel
+            feats = [Feat(relabel(f.props), f.geom) for f in feats]
+        return feats
 
     def snapshot_by_id(self, source_id: str, layer: str, snapshot_id: str) -> list[Feat]:
         """Features of one named snapshot (cached), independent of any requested year."""

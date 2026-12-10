@@ -33,6 +33,12 @@ describe("atlas store", () => {
     useAtlas.getState().togglePanel("left");
     expect(useAtlas.getState()).toMatchObject({ leftOpen: true, rightOpen: false });
   });
+  it("hides and restores the source banner", () => {
+    useAtlas.getState().setBannerOpen(false);
+    expect(useAtlas.getState().bannerOpen).toBe(false);
+    useAtlas.getState().setBannerOpen(true);
+    expect(useAtlas.getState().bannerOpen).toBe(true);
+  });
   it("admin mode turns on the province layer", () => {
     useAtlas.getState().setLayer("regions", { visible: false });
     useAtlas.getState().setMapMode("admin");

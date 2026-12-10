@@ -68,4 +68,22 @@ describe("SnapshotBanner", () => {
     expect(screen.getByText("仅限研究")).toBeInTheDocument();
     expect(screen.getByText("无数据")).toBeInTheDocument();
   });
+  it("can be hidden, leaves a chip with a warning dot for long gaps, and comes back on click", async () => {
+    useAtlas.setState({ bannerOpen: true });
+    const payload = { year: -450, territories: { type: "FeatureCollection", features: [], resolution: res({ gap_years: 50 }) } } as unknown as MapPayload;
+    render(<SnapshotBanner payload={payload} loading={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "隐藏数据来源说明" }));
+    expect(screen.queryByTestId("snapshot-banner")).toBeNull();
+    expect(screen.getByTestId("snapshot-banner-warn")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "显示数据来源说明" }));
+    expect(screen.getByTestId("snapshot-banner")).toBeInTheDocument();
+  });
+  it("shows no warning dot when the snapshot fits the year", async () => {
+    useAtlas.setState({ bannerOpen: false });
+    const payload = { year: -500, territories: { type: "FeatureCollection", features: [], resolution: res({ gap_years: 0, mode: "exact" }) } } as unknown as MapPayload;
+    render(<SnapshotBanner payload={payload} loading={false} />);
+    expect(screen.getByTestId("snapshot-banner-chip")).toBeInTheDocument();
+    expect(screen.queryByTestId("snapshot-banner-warn")).toBeNull();
+    useAtlas.setState({ bannerOpen: true });
+  });
 });

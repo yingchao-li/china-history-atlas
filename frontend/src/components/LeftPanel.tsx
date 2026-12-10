@@ -111,7 +111,8 @@ function PolityList({ polities }: { polities?: PolitySummary[] }) {
             className="row-btn flex w-full items-center gap-2.5 px-2.5 py-[5px] text-left"
           >
             <span className="h-3 w-3 shrink-0 rounded-full shadow-[0_0_0_0.5px_rgba(0,0,0,0.2),inset_0_0_0_1px_rgba(255,255,255,0.35)]" style={{ background: p.color ?? hashColor(p.name_zh) }} />
-            <span className={cn("truncate", p.is_main && "font-semibold")}>{lang === "en" && p.name_en ? p.name_en : p.name_zh}</span>
+            <span className={cn("truncate", p.is_main && "font-semibold", p.stale && "text-ink-faint")}>{lang === "en" && p.name_en ? p.name_en : p.name_zh}</span>
+            {p.stale && <span className="shrink-0 text-[11px] text-[#9a5b00]" title={p.stale_note_zh ?? undefined}>旧断面</span>}
             <span className="row-sub ml-auto shrink-0 text-[11.5px] text-ink-faint tabular-nums">{formatArea(p.influence_area_km2)}</span>
           </button>
         </li>

@@ -86,6 +86,17 @@ function PolityDetail({ p, onClose }: { p: PolitySummary; onClose: () => void })
           <X size={14} strokeWidth={2} />
         </Button>
       </div>
+      {(p.stale || p.label_note_zh) && (
+        <div className="mt-2 space-y-1 rounded-[10px] bg-[rgba(255,149,0,0.1)] px-3 py-2 text-[12px] text-[#8a5200]" data-testid="polity-label-note">
+          {p.stale && p.stale_note_zh && <p>{p.stale_note_zh}。图形沿用旧断面，以灰色斜线标出。</p>}
+          {p.label_note_zh && (
+            <p>
+              {p.label_corrected_from ? <>已更正上游标注 “{p.label_corrected_from}”：</> : null}
+              {p.label_note_zh}
+            </p>
+          )}
+        </div>
+      )}
       <dl className="mt-3 grid grid-cols-[88px_1fr] gap-x-2 gap-y-1 text-[12.5px]">
         <Row k="存续时间" v={p.existence ? `${formatYear(p.existence.start)}—${formatYear(p.existence.end)}` : "N/A（年表未收录）"} />
         <Row k="当前统治者" v={p.rulers.length ? p.rulers.map((r) => `${r.ruler_zh}${r.role_zh ? `（${r.role_zh}）` : ""}`).join("、") : "N/A"} />
