@@ -17,7 +17,7 @@ export const MAP_MODES: { id: MapMode | "yellow_river" | "comparison"; zh: strin
   { id: "yellow_river", zh: "黄河改道（专题）", en: "Yellow River Explorer" },
   { id: "population", zh: "历史人口", en: "Population" },
   { id: "admin", zh: "历史行政区划", en: "Administrative" },
-  { id: "modern_official", zh: "现代官方地图", en: "Modern official map" },
+  { id: "modern_official", zh: "现代疆域示意图", en: "Modern territorial schematic" },
   { id: "uncertainty", zh: "不确定性", en: "Uncertainty" },
   { id: "comparison", zh: "多源对比（专题）", en: "Map comparison" },
 ];

@@ -113,7 +113,7 @@ function ModernInfo({ payload }: { payload: MapPayload }) {
   const m = payload.modern!;
   return (
     <section className="border-b border-rule p-4" data-testid="modern-info">
-      <h2 className="font-serif-year text-[18px] font-bold">现代地图（{m.view === "official" ? "官方展示口径" : m.view === "control" ? "实际管辖" : "研究模式"}）</h2>
+      <h2 className="font-serif-year text-[18px] font-bold">现代疆域示意图（{m.view === "official" ? "中国疆域主张" : m.view === "control" ? "实际管辖" : "研究模式"}）</h2>
       <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{m.notice_zh}</p>
       {m.timeline_notes_zh?.map((n) => (
         <p key={n} className="mt-1 text-[12.5px]">

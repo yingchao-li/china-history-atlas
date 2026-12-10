@@ -281,11 +281,11 @@ function SourcePicker({ payload }: { payload?: MapPayload | null }) {
         ))}
       </fieldset>
       <fieldset>
-        <legend className="mb-1 font-serif-year text-[13.5px] font-bold">1949年后的现代地图</legend>
+        <legend className="mb-1 font-serif-year text-[13.5px] font-bold">1949年后的现代疆域示意</legend>
         {(["official", "control", "research"] as const).map((v) => (
           <label key={v} className="flex items-center gap-2 py-0.5">
             <input type="radio" name="mv" checked={modernView === v} onChange={() => setModernView(v)} />
-            {v === "official" ? "官方展示口径（默认）" : v === "control" ? "实际管辖" : "研究模式（主张、管辖、争议分层）"}
+            {v === "official" ? "中国疆域主张（默认）" : v === "control" ? "实际管辖" : "研究模式（主张、管辖、争议分层）"}
           </label>
         ))}
       </fieldset>

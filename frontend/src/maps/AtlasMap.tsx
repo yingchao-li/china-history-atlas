@@ -6,6 +6,7 @@ import { formatYear } from "@/lib/years";
 import { useBasemap, useReference } from "@/hooks/useAtlasData";
 import type { LayerId, LayerSetting, MapMode } from "@/stores/atlasStore";
 import type { MapPayload, TerritoryProps } from "@/types/atlas";
+import { territoryLabelRank } from "./labelRanks";
 import { MarkerSet, popupContent, type MarkerItem } from "./markers";
 import { registerPatterns } from "./patterns";
 import { baseStyle, CONFIDENCE_COLOR, emptySources, FILL_OPACITY_BY_CONTROL, layerSpecs, type SourceId } from "./style";
@@ -293,8 +294,9 @@ export default function AtlasMap({
       .map((f) => f.properties as TerritoryProps)
       .filter((p) => p.label)
       .sort((a, b) => (b.area_km2 ?? 0) - (a.area_km2 ?? 0));
+    const hasMain = byArea.some((p) => p.is_main);
     byArea.forEach((p, i) => {
-      const rank = p.is_main ? 0 : i < 6 ? 1 : i < 14 ? 2 : i < 30 ? 3 : 4;
+      const rank = territoryLabelRank(p.is_main, i, hasMain);
       const cls = rank === 0 ? "atlas-label atlas-label--main" : rank <= 2 ? "atlas-label atlas-label--major" : "atlas-label atlas-label--minor";
       labels.push({ id: p.id, lngLat: p.label!, className: cls, text: lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh, rank });
     });

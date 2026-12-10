@@ -57,10 +57,10 @@ test("scenario 5 – multi-source comparison of the Yuan in 1280", async ({ page
   await expect(page.getByTestId("compare-metrics")).toContainText("IoU");
 });
 
-test("scenario 8 – 2026 official map with the South China Sea inset", async ({ page }) => {
+test("scenario 8 – 2026 territorial schematic with the South China Sea inset", async ({ page }) => {
   await page.goto("/");
   await goYear(page, "2026");
-  await expect(page.getByTestId("modern-info")).toContainText("官方展示口径");
+  await expect(page.getByTestId("modern-info")).toContainText("中国疆域主张");
   await expect(page.getByTestId("scs-inset")).toBeVisible();
 });
 

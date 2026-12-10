@@ -110,7 +110,7 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
           )}
           {modernNeedsYear && (
             <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-rule bg-white px-4 py-2 shadow">
-              现代官方地图适用于1949年以后，古代王朝不使用现代国界。
+              现代疆域示意图适用于1949年以后，古代王朝不使用现代国界。
               <button className="ml-2 text-azurite underline" onClick={() => setYear(2026)}>跳到2026年</button>
             </div>
           )}

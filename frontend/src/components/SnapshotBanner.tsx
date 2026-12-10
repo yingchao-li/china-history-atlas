@@ -16,7 +16,7 @@ export default function SnapshotBanner({ payload, loading }: { payload?: MapPayl
         <div className="flex items-start gap-1.5">
           <Info size={13} className="mt-[2px] shrink-0 text-azurite" />
           <span>
-            现代地图：{payload?.modern?.view === "official" ? "中国大陆官方展示口径" : payload?.modern?.view === "control" ? "实际管辖" : "研究模式"}，几何来自 Natural Earth，非审图号标准地图。
+            现代疆域示意：{payload?.modern?.view === "official" ? "中国疆域主张" : payload?.modern?.view === "control" ? "实际管辖" : "研究模式"}。研究示意、非标准地图、无审图号；几何来自 Natural Earth。
           </span>
         </div>
       ) : res ? (

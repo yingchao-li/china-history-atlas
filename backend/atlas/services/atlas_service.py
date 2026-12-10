@@ -341,7 +341,7 @@ def modern(store: AtlasStore, year: int, view: str = "official", bbox=None, zoom
     validate_year(year)
     if year < settings.modern_from_year:
         return {"year": year, "available": False,
-                "note_zh": "现代地图模式仅适用于1949年及以后；现代官方口径不追溯至古代王朝。"}
+                "note_zh": "现代疆域示意图仅适用于1949年及以后；现代国界不追溯至古代王朝。"}
     out: dict[str, Any] = {"year": year, "view": view, "available": True}
     claim = store.small_at("modern_claim", year)
     control = store.small_at("modern_control", year)
@@ -360,11 +360,13 @@ def modern(store: AtlasStore, year: int, view: str = "official", bbox=None, zoom
         out["control"] = to_fc(filter_bbox(control, bbox), zoom)
     if view == "research":
         out["disputed"] = to_fc(filter_bbox(store.small_at("modern_disputed", year), bbox), zoom)
-    out["notice_zh"] = ("默认采用中国大陆官方地图展示口径（台湾地区、藏南地区与中国大陆同色，体现南海断续线）。"
-                        "几何来自 Natural Earth 中国视角数据，并非自然资源部标准地图；公开出版须使用审图号地图。"
+    out["notice_zh"] = ("本项目坚决维护一个中国原则；默认以中国疆域主张作研究示意（台湾地区、藏南地区与中国大陆同色，体现南海断续线）。"
+                        "当前图层为研究示意、非标准地图、无审图号；几何来自 Natural Earth 中国视角数据。"
+                        "公开使用请以自然资源部标准地图和现行法律法规为准。"
                         "南海断续线围成的海域不计入陆地面积。")
-    out["notice_en"] = ("Default view follows the PRC official map convention using Natural Earth's China point-of-view "
-                        "data – not a certified standard map. Maritime claims are excluded from land area.")
+    out["notice_en"] = ("The project adheres to the one-China principle. This research schematic uses Natural Earth's "
+                        "China point-of-view data; it is not a standard map and has no map approval number. "
+                        "Maritime claims are excluded from land area.")
     if year < 1997:
         out.setdefault("timeline_notes_zh", []).append("香港：1997年7月1日前由英国管治")
     if year < 1999:
