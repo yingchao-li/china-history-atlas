@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { CONFIDENCE_COLORS, CONTROL_STYLES, PRC_RED, WATER } from "@/lib/colors";
+import { DENSITY_FILL_EXPR, NA_FILL } from "@/lib/population";
 import type { ControlType } from "@/types/atlas";
 
 /** Offline base style: no tiles, no glyph server. Land and water come from the API. */
@@ -22,7 +23,7 @@ const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: 
 export const SOURCE_IDS = [
   "land", "physical", "ref-rivers", "ref-lakes", "ref-coast", "territories", "regions", "paleo-sea", "lakes-hist",
   "rivers-hist", "yellow-river", "yr-mouths", "walls", "canals", "routes", "modern-claim", "modern-control",
-  "modern-disputed", "maritime", "foreign-spheres", "foreign-points", "overlay-a", "overlay-b", "overlay-diff",
+  "modern-disputed", "maritime", "foreign-spheres", "foreign-points", "pop-regions", "overlay-a", "overlay-b", "overlay-diff",
 ] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
@@ -272,6 +273,34 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
       {
         id: "yr-mouth", type: "circle", source: "yr-mouths",
         paint: { "circle-radius": 5.5, "circle-color": WATER.current, "circle-stroke-color": "#fff", "circle-stroke-width": 2 },
+      },
+    ],
+    // regional density (population mode only; drawn above the polity fills, below rivers and labels of later groups)
+    population: [
+      {
+        id: "pop-fill", type: "fill", source: "pop-regions", filter: ["==", ["get", "status"], "recorded"],
+        paint: { "fill-color": DENSITY_FILL_EXPR, "fill-opacity": 0.9 },
+        layout: { visibility: "none" },
+      },
+      {
+        id: "pop-na", type: "fill", source: "pop-regions", filter: ["==", ["get", "status"], "no_record"],
+        paint: { "fill-color": NA_FILL, "fill-opacity": 0.55 },
+        layout: { visibility: "none" },
+      },
+      {
+        id: "pop-na-hatch", type: "fill", source: "pop-regions", filter: ["==", ["get", "status"], "no_record"],
+        paint: { "fill-pattern": "pat-na", "fill-opacity": 0.8 },
+        layout: { visibility: "none" },
+      },
+      {
+        id: "pop-line", type: "line", source: "pop-regions",
+        paint: { "line-color": "#ffffff", "line-width": 1.3, "line-opacity": 0.95 },
+        layout: { visibility: "none", "line-join": "round" },
+      },
+      {
+        id: "pop-line-hover", type: "line", source: "pop-regions", filter: ["==", ["get", "region"], "__none__"],
+        paint: { "line-color": SELECT_BLUE, "line-width": 2.4 },
+        layout: { visibility: "none", "line-join": "round" },
       },
     ],
     overlay: [

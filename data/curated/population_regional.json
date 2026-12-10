@@ -1,0 +1,1098 @@
+{
+ "meta": {
+  "id": "population_regional",
+  "version": "1.0.0",
+  "verified_on": "2026-12-10",
+  "title_zh": "分区户口与人口普查（一级政区）",
+  "title_en": "Registered households and census population by first-level division",
+  "warning_zh": "古代数字是官府户籍登记的户、口，受隐漏、赋役口径和登记制度影响，不等于实际人口；明代中后期的黄册数字尤其被认为脱离实际。密度 = 登记口数 ÷ 所示政区多边形的测地面积；政区多边形是江山时序的示意重建（古代）或 Natural Earth 省界（现代），面积因此只是近似。没有分区记录的政区显示 N/A，不插值、不按比例分摊。",
+  "warning_en": "Pre-modern figures are registered households and persons from official registers (affected by concealment, fiscal definitions and registration practice) — not population estimates; late-Ming register figures in particular are regarded as fiscal fictions. Density = registered persons ÷ geodesic area of the polygon shown; polygons are Jiangshan schematic reconstructions (pre-modern) or Natural Earth outlines (modern), so areas are approximate. Divisions without a record show N/A; nothing is interpolated or apportioned.",
+  "display_rule": "A regional snapshot is shown for map years within ±10 years of its record year (and inside the validity of its outline snapshot); where windows overlap the nearer record wins, ties go to the later one.",
+  "centre_rule": "人口重心 = 各政区多边形代表点按登记口数加权的球面平均（近似；政区内部的分布未知）。",
+  "license": "CC BY 4.0 (project curation). Figures are transcribed from public-domain historical texts and official PRC statistical bulletins; outlines: Jiangshan Atlas (GPL-3.0) and Natural Earth (public domain).",
+  "data_labels": [
+   "Recorded",
+   "Reconstructed",
+   "Estimated",
+   "Approximate",
+   "Modern Reference",
+   "Unknown"
+  ],
+  "window_years": 10,
+  "total_rule": "national_total.persons = Σ regions with in_national_total≠false + unallocated_persons + source_discrepancy_persons (checked on load)."
+ },
+ "sources": {
+  "da_ming_huidian_19": {
+   "kind": "primary",
+   "title": "《大明会典》卷十九 户部六 户口一（洪武二十六年、万历六年造册户口数目）",
+   "url": "https://www.zhonghuadiancang.com/xueshuzaji/daminghuidian/18042.html",
+   "citation": "申时行等重修《大明会典》（万历十五年刊）卷十九；洪武二十六年部分照录洪武《诸司职掌》户部。网络全文据中华典藏",
+   "license": "Public domain (1587)"
+  },
+  "ming_shi_dili": {
+   "kind": "primary",
+   "title": "《明史·地理志》各布政司户口（用于逐项核对）",
+   "url": "https://gj.zdic.net/shibu/79/2772.html",
+   "citation": "张廷玉等《明史》地理志各布政司条下的洪武二十六年、万历六年户口。用于抽查：浙江、湖广、江西、四川与会典一致（江西口数差1）",
+   "license": "Public domain"
+  },
+  "nbs_c7_1": {
+   "kind": "official",
+   "title": "第七次全国人口普查公报（第一号）",
+   "url": "https://www.gov.cn/guoqing/2021-05/13/content_5606149.htm",
+   "citation": "国家统计局、国务院第七次全国人口普查领导小组办公室，2021年5月11日（港澳台人口）",
+   "license": "Official statistics (public information)"
+  },
+  "nbs_c7_3": {
+   "kind": "official",
+   "title": "第七次全国人口普查公报（第三号）——地区人口情况",
+   "url": "https://www.stats.gov.cn/sj/tjgb/rkpcgb/qgrkpcgb/202302/t20230206_1902003.html",
+   "citation": "国家统计局，2021年5月11日，表3-1 各地区人口（常住人口，2020年11月1日零时）",
+   "license": "Official statistics (public information)"
+  },
+  "nbs_c6_1": {
+   "kind": "official",
+   "title": "2010年第六次全国人口普查主要数据公报（第1号）",
+   "url": "https://www.stats.gov.cn/sj/tjgb/rkpcgb/qgrkpcgb/202302/t20230206_1901997.html",
+   "citation": "国家统计局，2011年4月28日（港澳台人口）",
+   "license": "Official statistics (public information)"
+  },
+  "nbs_c6_2": {
+   "kind": "official",
+   "title": "2010年第六次全国人口普查主要数据公报（第2号）",
+   "url": "https://www.stats.gov.cn/sj/tjgb/rkpcgb/qgrkpcgb/202302/t20230206_1901998.html",
+   "citation": "国家统计局，2011年4月29日，分地区常住人口（2010年11月1日零时）",
+   "license": "Official statistics (public information)"
+  },
+  "ne_admin1": {
+   "kind": "geometry",
+   "title": "Natural Earth 1:10m admin-1 states/provinces (5.x)",
+   "url": "https://github.com/nvkelso/natural-earth-vector",
+   "citation": "Natural Earth, commit ca96624a; derived by scripts/preprocessing/build_modern_provinces.py",
+   "license": "Public domain"
+  },
+  "jiangshan_admin": {
+   "kind": "geometry",
+   "title": "江山时序 Jiangshan Atlas 一级政区多边形",
+   "url": "https://github.com/DeanChensj/jiangshan-map",
+   "citation": "江山时序一级政区断面（手绘示意，0.01°）",
+   "license": "GPL-3.0"
+  },
+  "xu_wenxian_tongkao": {
+   "kind": "primary",
+   "title": "《钦定续文献通考》卷十三 户口考（洪武二十六年分司户口，用于抽查）",
+   "url": "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E7%BA%8C%E6%96%87%E7%8D%BB%E9%80%9A%E8%80%83_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7013",
+   "citation": "四库全书本卷十三；福建、云南、应天府、苏州府、松江府与会典一致",
+   "license": "Public domain"
+  }
+ },
+ "snapshots": [
+  {
+   "id": "ming_1393",
+   "year": 1393,
+   "era_zh": "明·洪武二十六年",
+   "label_zh": "洪武二十六年黄册户口",
+   "label_en": "Ming registers of 1393",
+   "count_type": "registered",
+   "persons_unit_zh": "口",
+   "density_unit_zh": "口/km²",
+   "geometry": {
+    "kind": "jiangshan_admin",
+    "snapshot_id": "s_ming_a0"
+   },
+   "valid_from": 1393,
+   "valid_to": 1394,
+   "temporal_precision": "year",
+   "spatial_precision": "一级政区（布政司、直隶）；江山时序示意多边形",
+   "confidence_level": "medium",
+   "data_label": "Recorded",
+   "reconstruction_method": "逐项转录《大明会典》卷十九洪武二十六年造册户口数目（照录《诸司职掌》），京师十八直隶府州相加为南直隶；分项合计与原书总计一致；并与明史地理志、续文献通考抽查核对；按名称挂接江山时序1388–1407年政区多边形。",
+   "source_ids": [
+    "da_ming_huidian_19",
+    "ming_shi_dili",
+    "xu_wenxian_tongkao",
+    "jiangshan_admin"
+   ],
+   "national_total": {
+    "households": 10652870,
+    "persons": 60545812,
+    "note_zh": "原书总计户10,652,870、口60,545,812，与分项合计完全一致。",
+    "unallocated_persons": 0,
+    "source_discrepancy_persons": 0
+   },
+   "regions": [
+    {
+     "region": "浙江",
+     "name_in_source": "浙江布政司",
+     "households": 2138225,
+     "persons": 10487567
+    },
+    {
+     "region": "江西",
+     "name_in_source": "江西布政司",
+     "households": 1553923,
+     "persons": 8982481
+    },
+    {
+     "region": "湖广",
+     "name_in_source": "湖广布政司",
+     "households": 775851,
+     "persons": 4702660
+    },
+    {
+     "region": "福建",
+     "name_in_source": "福建布政司",
+     "households": 815527,
+     "persons": 3916806
+    },
+    {
+     "region": "南直隶",
+     "name_in_source": "京师直隶府州（应天府等十八府州合计）",
+     "households": 1912914,
+     "persons": 10755938,
+     "components": [
+      {
+       "name_zh": "应天府",
+       "households": 163915,
+       "persons": 1193620
+      },
+      {
+       "name_zh": "苏州府",
+       "households": 491514,
+       "persons": 2355030
+      },
+      {
+       "name_zh": "松江府",
+       "households": 249950,
+       "persons": 1219937
+      },
+      {
+       "name_zh": "常州府",
+       "households": 152164,
+       "persons": 775513
+      },
+      {
+       "name_zh": "镇江府",
+       "households": 87364,
+       "persons": 522383
+      },
+      {
+       "name_zh": "庐州府",
+       "households": 48720,
+       "persons": 367200
+      },
+      {
+       "name_zh": "凤阳府",
+       "households": 79107,
+       "persons": 427303
+      },
+      {
+       "name_zh": "淮安府",
+       "households": 80689,
+       "persons": 632541
+      },
+      {
+       "name_zh": "扬州府",
+       "households": 123097,
+       "persons": 736165
+      },
+      {
+       "name_zh": "徽州府",
+       "households": 125548,
+       "persons": 592364
+      },
+      {
+       "name_zh": "宁国府",
+       "households": 99732,
+       "persons": 532259
+      },
+      {
+       "name_zh": "池州府",
+       "households": 35826,
+       "persons": 198574
+      },
+      {
+       "name_zh": "太平府",
+       "households": 39290,
+       "persons": 259937
+      },
+      {
+       "name_zh": "安庆府",
+       "households": 55573,
+       "persons": 422804
+      },
+      {
+       "name_zh": "广德州",
+       "households": 44267,
+       "persons": 247979
+      },
+      {
+       "name_zh": "徐州",
+       "households": 22683,
+       "persons": 180821
+      },
+      {
+       "name_zh": "滁州",
+       "households": 3944,
+       "persons": 24797
+      },
+      {
+       "name_zh": "和州",
+       "households": 9531,
+       "persons": 66711
+      }
+     ],
+     "note_zh": "原书按十八个直隶府州分列，此处为合计；明初称“京师”，永乐迁都后称南直隶。"
+    },
+    {
+     "region": "北直隶",
+     "name_in_source": "北平布政司",
+     "households": 334792,
+     "persons": 1926595,
+     "note_zh": "洪武时为北平布政司，永乐元年（1403）改为北直隶；江山时序该断面的多边形标为北直隶。"
+    },
+    {
+     "region": "山东",
+     "name_in_source": "山东布政司",
+     "households": 753894,
+     "persons": 5255876
+    },
+    {
+     "region": "山西",
+     "name_in_source": "山西布政司",
+     "households": 595444,
+     "persons": 4072127
+    },
+    {
+     "region": "河南",
+     "name_in_source": "河南布政司",
+     "households": 315617,
+     "persons": 1912542
+    },
+    {
+     "region": "陕西",
+     "name_in_source": "陕西布政司",
+     "households": 294526,
+     "persons": 2316569
+    },
+    {
+     "region": "四川",
+     "name_in_source": "四川布政司",
+     "households": 215719,
+     "persons": 1466778
+    },
+    {
+     "region": "广东",
+     "name_in_source": "广东布政司",
+     "households": 675599,
+     "persons": 3007932
+    },
+    {
+     "region": "广西",
+     "name_in_source": "广西布政司",
+     "households": 211263,
+     "persons": 1482671
+    },
+    {
+     "region": "云南",
+     "name_in_source": "云南布政司",
+     "households": 59576,
+     "persons": 259270
+    }
+   ],
+   "no_record": [
+    {
+     "region": "贵州",
+     "reason_zh": "洪武二十六年尚未设贵州布政司（永乐十一年即1413年设），该地户口分属湖广、四川、云南三司或未编入黄册；江山时序该断面已画出贵州范围。"
+    },
+    {
+     "region": "辽东都司",
+     "reason_zh": "辽东为都司卫所辖地，军户不入布政司户口统计。"
+    }
+   ],
+   "notes_zh": "《明史·地理志》江西作8,982,482口，与会典差1口；本表用会典数（分项与总计吻合）。"
+  },
+  {
+   "id": "ming_1578",
+   "year": 1578,
+   "era_zh": "明·万历六年",
+   "label_zh": "万历六年户口",
+   "label_en": "Ming registers of 1578",
+   "count_type": "registered",
+   "persons_unit_zh": "口",
+   "density_unit_zh": "口/km²",
+   "geometry": {
+    "kind": "jiangshan_admin",
+    "snapshot_id": "s_ming_b"
+   },
+   "valid_from": 1578,
+   "valid_to": 1579,
+   "temporal_precision": "year",
+   "spatial_precision": "一级政区（两京十三布政司）；江山时序示意多边形",
+   "confidence_level": "low",
+   "data_label": "Recorded",
+   "reconstruction_method": "逐项转录《大明会典》卷十九万历六年户口数目，北直隶十府州、南直隶十八府州分别相加；按名称挂接江山时序1513–1616年政区多边形。",
+   "source_ids": [
+    "da_ming_huidian_19",
+    "ming_shi_dili",
+    "jiangshan_admin"
+   ],
+   "national_total": {
+    "households": 10621436,
+    "persons": 60692856,
+    "note_zh": "原书总计口60,692,856；分项合计60,691,856，少1,000口（原书或刻本误差，两次独立转录结果相同）。户数分项与总计一致。",
+    "unallocated_persons": 0,
+    "source_discrepancy_persons": 1000
+   },
+   "regions": [
+    {
+     "region": "北直隶",
+     "name_in_source": "北直隶（顺天府等十府州合计）",
+     "households": 425463,
+     "persons": 4264898,
+     "components": [
+      {
+       "name_zh": "顺天府",
+       "households": 101134,
+       "persons": 706861
+      },
+      {
+       "name_zh": "永平府",
+       "households": 25094,
+       "persons": 255646
+      },
+      {
+       "name_zh": "保定府",
+       "households": 45713,
+       "persons": 525083
+      },
+      {
+       "name_zh": "河间府",
+       "households": 45024,
+       "persons": 419152
+      },
+      {
+       "name_zh": "真定府",
+       "households": 74738,
+       "persons": 1093531
+      },
+      {
+       "name_zh": "顺德府",
+       "households": 27633,
+       "persons": 281957
+      },
+      {
+       "name_zh": "广平府",
+       "households": 31420,
+       "persons": 264898
+      },
+      {
+       "name_zh": "大名府",
+       "households": 71180,
+       "persons": 692058
+      },
+      {
+       "name_zh": "延庆州",
+       "households": 2755,
+       "persons": 19267
+      },
+      {
+       "name_zh": "保安州",
+       "households": 772,
+       "persons": 6445
+      }
+     ],
+     "note_zh": "原书按直隶府州分列，此处为合计。"
+    },
+    {
+     "region": "南直隶",
+     "name_in_source": "南直隶（应天府等十八府州合计）",
+     "households": 2069067,
+     "persons": 10501651,
+     "components": [
+      {
+       "name_zh": "应天府",
+       "households": 143597,
+       "persons": 790513
+      },
+      {
+       "name_zh": "苏州府",
+       "households": 600755,
+       "persons": 2011985
+      },
+      {
+       "name_zh": "松江府",
+       "households": 218359,
+       "persons": 484414
+      },
+      {
+       "name_zh": "常州府",
+       "households": 254460,
+       "persons": 1002779
+      },
+      {
+       "name_zh": "镇江府",
+       "households": 69039,
+       "persons": 165589
+      },
+      {
+       "name_zh": "庐州府",
+       "households": 47373,
+       "persons": 622698
+      },
+      {
+       "name_zh": "凤阳府",
+       "households": 111070,
+       "persons": 1202349
+      },
+      {
+       "name_zh": "淮安府",
+       "households": 109205,
+       "persons": 906033
+      },
+      {
+       "name_zh": "扬州府",
+       "households": 147216,
+       "persons": 817856
+      },
+      {
+       "name_zh": "徽州府",
+       "households": 118943,
+       "persons": 566948
+      },
+      {
+       "name_zh": "宁国府",
+       "households": 52148,
+       "persons": 387019
+      },
+      {
+       "name_zh": "池州府",
+       "households": 18377,
+       "persons": 84851
+      },
+      {
+       "name_zh": "太平府",
+       "households": 33262,
+       "persons": 176085
+      },
+      {
+       "name_zh": "安庆府",
+       "households": 46609,
+       "persons": 543476
+      },
+      {
+       "name_zh": "广德州",
+       "households": 45296,
+       "persons": 221053
+      },
+      {
+       "name_zh": "徐州",
+       "households": 37841,
+       "persons": 345766
+      },
+      {
+       "name_zh": "滁州",
+       "households": 6717,
+       "persons": 67277
+      },
+      {
+       "name_zh": "和州",
+       "households": 8800,
+       "persons": 104960
+      }
+     ],
+     "note_zh": "原书按直隶府州分列，此处为合计。"
+    },
+    {
+     "region": "浙江",
+     "name_in_source": "浙江布政司",
+     "households": 1542408,
+     "persons": 5153005
+    },
+    {
+     "region": "江西",
+     "name_in_source": "江西布政司",
+     "households": 1341005,
+     "persons": 5859026
+    },
+    {
+     "region": "湖广",
+     "name_in_source": "湖广布政司",
+     "households": 541310,
+     "persons": 4398785
+    },
+    {
+     "region": "福建",
+     "name_in_source": "福建布政司",
+     "households": 515307,
+     "persons": 1738793
+    },
+    {
+     "region": "山东",
+     "name_in_source": "山东布政司",
+     "households": 1372206,
+     "persons": 5664099
+    },
+    {
+     "region": "山西",
+     "name_in_source": "山西布政司",
+     "households": 596097,
+     "persons": 5319359
+    },
+    {
+     "region": "河南",
+     "name_in_source": "河南布政司",
+     "households": 633067,
+     "persons": 5193602
+    },
+    {
+     "region": "陕西",
+     "name_in_source": "陕西布政司",
+     "households": 394423,
+     "persons": 4502067
+    },
+    {
+     "region": "四川",
+     "name_in_source": "四川布政司",
+     "households": 262694,
+     "persons": 3102073
+    },
+    {
+     "region": "广东",
+     "name_in_source": "广东布政司",
+     "households": 530712,
+     "persons": 2040655
+    },
+    {
+     "region": "广西",
+     "name_in_source": "广西布政司",
+     "households": 218712,
+     "persons": 1186179
+    },
+    {
+     "region": "云南",
+     "name_in_source": "云南布政司",
+     "households": 135560,
+     "persons": 1476692
+    },
+    {
+     "region": "贵州",
+     "name_in_source": "贵州布政司",
+     "households": 43405,
+     "persons": 290972
+    }
+   ],
+   "no_record": [
+    {
+     "region": "辽东都司",
+     "reason_zh": "辽东为都司卫所辖地，军户不入布政司户口统计。"
+    }
+   ],
+   "notes_zh": "明中后期黄册多沿袭旧额、以赋役为准，被普遍认为严重偏离实际人口（如浙江、福建口数较洪武减半）。与1393年比较时只能看出“登记口数”的变化。"
+  },
+  {
+   "id": "census_2010",
+   "year": 2010,
+   "era_zh": "第六次全国人口普查",
+   "label_zh": "2010年第六次人口普查",
+   "label_en": "2010 census",
+   "count_type": "census",
+   "persons_unit_zh": "人",
+   "density_unit_zh": "人/km²",
+   "geometry": {
+    "kind": "modern_provinces"
+   },
+   "valid_from": 2010,
+   "valid_to": 2011,
+   "temporal_precision": "day (2010-11-01 00:00)",
+   "spatial_precision": "省级行政区；Natural Earth 省界（示意）",
+   "confidence_level": "high",
+   "data_label": "Recorded",
+   "reconstruction_method": "转录国家统计局公报分地区常住人口（31省区市）及第1号公报所列港澳台人口；按 ISO 3166-2 代码挂接省界。",
+   "source_ids": [
+    "nbs_c6_2",
+    "nbs_c6_1",
+    "ne_admin1"
+   ],
+   "national_total": {
+    "households": null,
+    "persons": 1339724852,
+    "note_zh": "全国合计含现役军人2,300,000人和难以确定常住地的4,649,985人，这两部分无法落到省区；31省区市合计1,332,774,867人。",
+    "unallocated_persons": 6949985,
+    "source_discrepancy_persons": 0
+   },
+   "regions": [
+    {
+     "region": "北京",
+     "code": "CN-BJ",
+     "persons": 19612368,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "天津",
+     "code": "CN-TJ",
+     "persons": 12938224,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "河北",
+     "code": "CN-HE",
+     "persons": 71854202,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "山西",
+     "code": "CN-SX",
+     "persons": 35712111,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "内蒙古",
+     "code": "CN-NM",
+     "persons": 24706321,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "辽宁",
+     "code": "CN-LN",
+     "persons": 43746323,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "吉林",
+     "code": "CN-JL",
+     "persons": 27462297,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "黑龙江",
+     "code": "CN-HL",
+     "persons": 38312224,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "上海",
+     "code": "CN-SH",
+     "persons": 23019148,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "江苏",
+     "code": "CN-JS",
+     "persons": 78659903,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "浙江",
+     "code": "CN-ZJ",
+     "persons": 54426891,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "安徽",
+     "code": "CN-AH",
+     "persons": 59500510,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "福建",
+     "code": "CN-FJ",
+     "persons": 36894216,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "江西",
+     "code": "CN-JX",
+     "persons": 44567475,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "山东",
+     "code": "CN-SD",
+     "persons": 95793065,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "河南",
+     "code": "CN-HA",
+     "persons": 94023567,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "湖北",
+     "code": "CN-HB",
+     "persons": 57237740,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "湖南",
+     "code": "CN-HN",
+     "persons": 65683722,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "广东",
+     "code": "CN-GD",
+     "persons": 104303132,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "广西",
+     "code": "CN-GX",
+     "persons": 46026629,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "海南",
+     "code": "CN-HI",
+     "persons": 8671518,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "重庆",
+     "code": "CN-CQ",
+     "persons": 28846170,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "四川",
+     "code": "CN-SC",
+     "persons": 80418200,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "贵州",
+     "code": "CN-GZ",
+     "persons": 34746468,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "云南",
+     "code": "CN-YN",
+     "persons": 45966239,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "西藏",
+     "code": "CN-XZ",
+     "persons": 3002166,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "陕西",
+     "code": "CN-SN",
+     "persons": 37327378,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "甘肃",
+     "code": "CN-GS",
+     "persons": 25575254,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "青海",
+     "code": "CN-QH",
+     "persons": 5626722,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "宁夏",
+     "code": "CN-NX",
+     "persons": 6301350,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "新疆",
+     "code": "CN-XJ",
+     "persons": 21813334,
+     "source_id": "nbs_c6_2"
+    },
+    {
+     "region": "香港",
+     "code": "CN-HK",
+     "persons": 7097600,
+     "source_id": "nbs_c6_1",
+     "note_zh": "公报所列香港特别行政区人口（特区政府统计，非普查登记）",
+     "in_national_total": false
+    },
+    {
+     "region": "澳门",
+     "code": "CN-MO",
+     "persons": 552300,
+     "source_id": "nbs_c6_1",
+     "note_zh": "公报所列澳门特别行政区人口（特区政府统计，非普查登记）",
+     "in_national_total": false
+    },
+    {
+     "region": "台湾",
+     "code": "CN-TW",
+     "persons": 23162123,
+     "source_id": "nbs_c6_1",
+     "note_zh": "公报所列台湾地区人口（台湾地区资料，非普查登记）",
+     "in_national_total": false
+    }
+   ],
+   "no_record": [],
+   "notes_zh": "常住人口口径。"
+  },
+  {
+   "id": "census_2020",
+   "year": 2020,
+   "era_zh": "第七次全国人口普查",
+   "label_zh": "2020年第七次人口普查",
+   "label_en": "2020 census",
+   "count_type": "census",
+   "persons_unit_zh": "人",
+   "density_unit_zh": "人/km²",
+   "geometry": {
+    "kind": "modern_provinces"
+   },
+   "valid_from": 2020,
+   "valid_to": 2021,
+   "temporal_precision": "day (2020-11-01 00:00)",
+   "spatial_precision": "省级行政区；Natural Earth 省界（示意）",
+   "confidence_level": "high",
+   "data_label": "Recorded",
+   "reconstruction_method": "转录国家统计局第七次人口普查公报第三号表3-1（31省区市常住人口）及第一号所列港澳台人口；按 ISO 3166-2 代码挂接省界。",
+   "source_ids": [
+    "nbs_c7_3",
+    "nbs_c7_1",
+    "ne_admin1"
+   ],
+   "national_total": {
+    "households": null,
+    "persons": 1411778724,
+    "note_zh": "全国合计含现役军人2,000,000人，无法落到省区；31省区市合计1,409,778,724人。",
+    "unallocated_persons": 2000000,
+    "source_discrepancy_persons": 0
+   },
+   "regions": [
+    {
+     "region": "北京",
+     "code": "CN-BJ",
+     "persons": 21893095,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "天津",
+     "code": "CN-TJ",
+     "persons": 13866009,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "河北",
+     "code": "CN-HE",
+     "persons": 74610235,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "山西",
+     "code": "CN-SX",
+     "persons": 34915616,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "内蒙古",
+     "code": "CN-NM",
+     "persons": 24049155,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "辽宁",
+     "code": "CN-LN",
+     "persons": 42591407,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "吉林",
+     "code": "CN-JL",
+     "persons": 24073453,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "黑龙江",
+     "code": "CN-HL",
+     "persons": 31850088,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "上海",
+     "code": "CN-SH",
+     "persons": 24870895,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "江苏",
+     "code": "CN-JS",
+     "persons": 84748016,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "浙江",
+     "code": "CN-ZJ",
+     "persons": 64567588,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "安徽",
+     "code": "CN-AH",
+     "persons": 61027171,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "福建",
+     "code": "CN-FJ",
+     "persons": 41540086,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "江西",
+     "code": "CN-JX",
+     "persons": 45188635,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "山东",
+     "code": "CN-SD",
+     "persons": 101527453,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "河南",
+     "code": "CN-HA",
+     "persons": 99365519,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "湖北",
+     "code": "CN-HB",
+     "persons": 57752557,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "湖南",
+     "code": "CN-HN",
+     "persons": 66444864,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "广东",
+     "code": "CN-GD",
+     "persons": 126012510,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "广西",
+     "code": "CN-GX",
+     "persons": 50126804,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "海南",
+     "code": "CN-HI",
+     "persons": 10081232,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "重庆",
+     "code": "CN-CQ",
+     "persons": 32054159,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "四川",
+     "code": "CN-SC",
+     "persons": 83674866,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "贵州",
+     "code": "CN-GZ",
+     "persons": 38562148,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "云南",
+     "code": "CN-YN",
+     "persons": 47209277,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "西藏",
+     "code": "CN-XZ",
+     "persons": 3648100,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "陕西",
+     "code": "CN-SN",
+     "persons": 39528999,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "甘肃",
+     "code": "CN-GS",
+     "persons": 25019831,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "青海",
+     "code": "CN-QH",
+     "persons": 5923957,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "宁夏",
+     "code": "CN-NX",
+     "persons": 7202654,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "新疆",
+     "code": "CN-XJ",
+     "persons": 25852345,
+     "source_id": "nbs_c7_3"
+    },
+    {
+     "region": "香港",
+     "code": "CN-HK",
+     "persons": 7474200,
+     "source_id": "nbs_c7_1",
+     "note_zh": "公报所列香港特别行政区人口（特区政府统计，非普查登记）",
+     "in_national_total": false
+    },
+    {
+     "region": "澳门",
+     "code": "CN-MO",
+     "persons": 683218,
+     "source_id": "nbs_c7_1",
+     "note_zh": "公报所列澳门特别行政区人口（特区政府统计，非普查登记）",
+     "in_national_total": false
+    },
+    {
+     "region": "台湾",
+     "code": "CN-TW",
+     "persons": 23561236,
+     "source_id": "nbs_c7_1",
+     "note_zh": "公报所列台湾地区人口（台湾地区资料，非普查登记）",
+     "in_national_total": false
+    }
+   ],
+   "no_record": [],
+   "notes_zh": "常住人口口径。"
+  }
+ ],
+ "comparisons": [
+  {
+   "from": "ming_1393",
+   "to": "ming_1578",
+   "basis_zh": "同为明代两京十三布政司（贵州1393年无记录），按政区名称逐一比较登记口数。两期多边形来自江山时序不同断面，边界略有出入。"
+  },
+  {
+   "from": "census_2010",
+   "to": "census_2020",
+   "basis_zh": "同一组省界，逐省比较常住人口。"
+  }
+ ]
+}

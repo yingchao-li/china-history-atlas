@@ -262,6 +262,10 @@ def run(clean: bool = True) -> Report:
             rep.err("year_zero", f"population record with year 0: {r}")
         if not r.get("source"):
             rep.err("uncited_population", f"population {r['year']} has no source")
+    from ..services.population import load_curated as load_population_regional
+    from ..services.population import validate as validate_population_regional
+    for e in validate_population_regional(load_population_regional(CURATED / "population_regional.json")):
+        rep.err("population_regional", e)
     for ev in read_json(CURATED / "yellow_river_events.json")["events"]:
         if not ev.get("citations"):
             rep.err("uncited_event", f"Yellow River event {ev['id']} has no citation")

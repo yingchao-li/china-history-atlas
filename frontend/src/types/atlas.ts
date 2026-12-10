@@ -201,6 +201,85 @@ export interface PopulationRecord {
   notes?: string;
   confidence?: string;
   offset_years?: number;
+  // provenance (Phase II-D)
+  source_id?: string;
+  source_url?: string;
+  citation?: string;
+  license?: string;
+  valid_from?: number;
+  valid_to?: number;
+  temporal_precision?: string;
+  spatial_precision?: string;
+  confidence_level?: string;
+  reconstruction_method?: string;
+  data_label?: string;
+}
+
+/** One division of a regional population record (GeoJSON properties). */
+export interface RegionProps {
+  region: string;
+  code: string | null;
+  snapshot_id: string;
+  area_km2: number;
+  label: [number, number];
+  status: "recorded" | "no_record";
+  persons: number | null;
+  households: number | null;
+  density: number | null;
+  households_density?: number | null;
+  share?: number;
+  name_in_source?: string | null;
+  note_zh?: string | null;
+  reason_zh?: string;
+  in_national_total?: boolean;
+  source_id?: string | null;
+  components?: { name_zh: string; households: number; persons: number }[] | null;
+}
+
+export interface RegionalSnapshot {
+  id: string;
+  year: number;
+  era_zh: string;
+  label_zh: string;
+  label_en: string;
+  count_type: "registered" | "census";
+  persons_unit_zh: string;
+  density_unit_zh: string;
+  geometry: { kind: string; snapshot_id?: string };
+  valid_from: number;
+  valid_to: number;
+  temporal_precision: string;
+  spatial_precision: string;
+  confidence_level: "high" | "medium" | "low";
+  data_label: string;
+  reconstruction_method: string;
+  source_ids: string[];
+  national_total: { households: number | null; persons: number; note_zh?: string; unallocated_persons?: number; source_discrepancy_persons?: number };
+  notes_zh?: string;
+  display_window: [number, number];
+  outline_validity: [number, number];
+  centre: { lon: number; lat: number } | null;
+  recorded_persons: number;
+  coverage_of_national: number | null;
+  recorded_area_km2: number;
+  density_range: [number, number] | null;
+  regions: GeoJSON.FeatureCollection<GeoJSON.Polygon | GeoJSON.MultiPolygon, RegionProps>;
+}
+
+export interface RegionalComparison {
+  from: string;
+  to: string;
+  basis_zh: string;
+  years: [number, number];
+  rows: { region: string; code: string | null; from_persons: number; to_persons: number; change_pct: number; from_density: number; to_density: number; from_share?: number; to_share?: number }[];
+}
+
+export interface RegionalPopulation {
+  meta: { title_zh: string; warning_zh: string; display_rule: string; centre_rule: string; window_years: number; license: string };
+  sources: Record<string, { kind: string; title: string; url: string; citation: string; license: string }>;
+  snapshots: RegionalSnapshot[];
+  comparisons: RegionalComparison[];
+  centre_track: { snapshot_id: string; year: number; lon: number; lat: number }[];
 }
 
 export interface PolitySummary {

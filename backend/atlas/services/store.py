@@ -165,6 +165,15 @@ class AtlasStore:
             return []
         return _load_feats(self.root / row[0]["path"])
 
+    def snapshot_by_id(self, source_id: str, layer: str, snapshot_id: str) -> list[Feat]:
+        """Features of one named snapshot (cached), independent of any requested year."""
+        return self._snapshot_cache(source_id, layer, snapshot_id)
+
+    def snapshot_validity(self, source_id: str, layer: str, snapshot_id: str) -> tuple[int, int] | None:
+        row = self.query("SELECT valid_from, valid_to FROM snapshots WHERE source_id=? AND layer=? AND snapshot_id=?",
+                         (source_id, layer, snapshot_id))
+        return (row[0]["valid_from"], row[0]["valid_to"]) if row else None
+
     def snapshot_features(self, res: Resolution) -> list[Feat]:
         if res.snapshot_id is None or res.source_id is None:
             return []

@@ -20,6 +20,7 @@ const DICT = {
   yellowRiver: { zh: "黄河", en: "Yellow River" },
   compare: { zh: "对比", en: "Compare" },
   statistics: { zh: "统计", en: "Statistics" },
+  population: { zh: "人口", en: "Population" },
   dataSources: { zh: "数据", en: "Data" },
   selectPolity: { zh: "点击地图上的政权查看详情", en: "Click a polity on the map for details" },
 } as const;

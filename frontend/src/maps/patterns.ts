@@ -64,6 +64,8 @@ export function registerPatterns(map: MLMap) {
   }
   const id = "pat-disputed-red";
   if (!map.hasImage(id)) map.addImage(id, draw("diag", "#ff3b30"), { pixelRatio: 2 });
+  // population: divisions without a record (N/A) — grey hatching, never a colour of the density scale
+  if (!map.hasImage("pat-na")) map.addImage("pat-na", draw("diag", "#8e8e93"), { pixelRatio: 2 });
 }
 
 /** Hatch swatches for the foreign-power layer, one per power colour. Registered when the data arrives

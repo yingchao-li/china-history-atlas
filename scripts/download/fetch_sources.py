@@ -69,6 +69,8 @@ NE_FILES = [
     "ne_10m_geography_regions_polys.geojson",
     "ne_10m_playas.geojson",
     "ne_50m_admin_0_countries.geojson",
+    # province outlines for the modern census density layer (scripts/preprocessing/build_modern_provinces.py)
+    "ne_10m_admin_1_states_provinces.geojson",
 ]
 
 SOURCES: dict[str, GitSource] = {

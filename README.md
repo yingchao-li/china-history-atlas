@@ -48,11 +48,15 @@ Docker：`docker compose up --build`。
 | 地图 | 年份时间轴（逐年、输入年份、朝代跳转、播放/倒放/逐帧、事件跳转）、10 种地图模式、图层管理（可见性、透明度、颜色、线宽、叠放次序、标签密度）、政权详情（存续、统治者、都城、面积、直接管辖、人口、密度、来源、置信度）、当前数据断面说明、南海诸岛附图、**列强在华势力范围（1842—，斜线虚框，不是领土）与租借地、割让地、通商口岸**（点击看依据条约和出处） |
 | 黄河 | 13 个流路分期与几何匹配状态、24 个带出处的决口/改道/治理/尾闾事件、故道与现代参考河道、双图对比与线状几何指标（长度、Hausdorff、平均偏移、缓冲重叠、入海口位移）、逐事件播放、入海口迁移图 |
 | 对比 | 任意两个数据源/年份/政权：双屏、卷帘、叠加；交集、并集、对称差、仅A/仅B；IoU、测地面积差、Hausdorff、平均边界距离 |
+| 人口 | 全国户籍与普查人口序列（不连线、不插值）；四个有分区记录的年份（1393、1578 明代黄册，2010、2020 普查）按一级政区计算密度，同一色阶、同一等积投影的小图；同一组政区的人口变化（1393→1578、2010→2020）；人口重心迁移；逐条出处、可信度和数据标注 |
 | 统计 | 历代主体王朝疆域面积（直接管辖与外围控制）、同年各政权面积、户籍与普查人口、人口密度（有记录时） |
 | 数据 | 数据源、许可证、可信度、已知问题、验证结果 |
 | 界面 | Apple Maps 式浅色界面（不提供深色主题）：半透明悬浮图例与提示、分段控件、iOS 式开关与滑块、可收起的左右侧栏、柔和的底图配色与白色描边标注、中英文切换。设计说明见 [docs/DESIGN.md](docs/DESIGN.md) |
 
 地图模式：历史政区、直接行政管辖、最大政治影响、历史自然地理、黄河改道、历史人口、历史行政区划、现代疆域示意图、不确定性、多源对比。
+
+历史人口模式：记录年份前后 10 年内按一级政区画户口（人口）密度，点击政区看户数、口数、面积与出处；没有记录的政区画灰色斜线（N/A）；
+其他年份回到按政权着色（全国记录口数 ÷ 直接管辖面积），再没有记录就是 N/A。所有数字都是史籍或公报里的“有记载”数，不插值、不估算。
 
 地图标注：主体王朝和面积最大的 5 个其他政权在任何缩放级别都显示名称（标签未关闭时），其余按面积和缩放逐级出现；
 historical-basemaps、Toolbay 这类不标注“主体王朝”的数据源同样适用，“（未命名区域）”之类的占位色块不占这些名额。
@@ -95,8 +99,8 @@ historical-basemaps、Toolbay 这类不标注“主体王朝”的数据源同�
       <br><sub><b>不确定性模式</b><br>按数据置信度（高 / 中 / 低 / 未知）着色；左侧是所用断面、适用区间与匹配方式。</sub>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/atlas-population-1110.webp" alt="1110年历史人口模式">
-      <br><sub><b>历史人口模式</b><br>按户籍口数 ÷ 直接管辖面积着色：1110 年宋有大观四年记录（16.5 口/km²）；无记录的政权显示灰色 N/A，不插值。</sub>
+      <img src="docs/screenshots/atlas-population-1393.webp" alt="1393年历史人口模式：明代分区户口密度">
+      <br><sub><b>历史人口模式 · 1393 年</b><br>洪武二十六年黄册按两京十三布政司算密度（口/km²）；贵州、辽东无记录显示 N/A；点击浙江看户口数、面积和出处。</sub>
     </td>
   </tr>
   <tr>
@@ -157,6 +161,21 @@ historical-basemaps、Toolbay 这类不标注“主体王朝”的数据源同�
     <td width="50%" valign="top">
       <img src="docs/screenshots/export-dialog.webp" alt="地图导出对话框">
       <br><sub><b>导出</b><br>PNG、SVG、PDF、GeoJSON、TopoJSON、CSV、GIF、MP4；可选分辨率、图层与多年份批量导出。</sub>
+    </td>
+  </tr>
+</table>
+
+### 历史人口与人口密度
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/population-density.webp" alt="四个年份的分区户口密度小图">
+      <br><sub><b>分区密度小图</b><br>1393、1578、2010、2020 同一色阶、同一等积投影；圆点为人口重心；下方为同一组政区的变化与重心迁移。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/population-change.webp" alt="1393年到1578年登记口数变化">
+      <br><sub><b>同一组政区的变化</b><br>1393→1578 年各布政司登记口数变化（浙江 −50.9%），以及逐条出处表；明中后期黄册数字只反映登记的变化。</sub>
     </td>
   </tr>
 </table>
@@ -236,8 +255,8 @@ historical-basemaps、Toolbay 这类不标注“主体王朝”的数据源同�
 | 江山时序 Jiangshan Atlas | 前403—1948 主政治源、历史水系示意、长城运河、事件、城邑 | GPL-3.0 |
 | historical-basemaps | 对比源（前1000—2012，51 个断面） | GPL-3.0 |
 | Toolbay / cnhistory | 仅限研究的第三源，覆盖春秋 | 未知，不可再分发 |
-| Natural Earth | 现代参考、现代地图模式 | 公有领域 |
-| 本项目整理表 | 黄河事件与分期、人口、年表、列强在华势力范围 | CC BY 4.0 |
+| Natural Earth | 现代参考、现代地图模式、现代省界（人口密度） | 公有领域 |
+| 本项目整理表 | 黄河事件与分期、人口（全国 31 条、分区 4 个年份）、年表、列强在华势力范围 | CC BY 4.0 |
 
 详见 [DATA_SOURCES.md](DATA_SOURCES.md)、[LICENSES.md](LICENSES.md)、[docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md)。
 CHGIS、HydroSHEDS、地形数据可按 [scripts/download/manual_sources.md](scripts/download/manual_sources.md) 在本机补充。
@@ -268,16 +287,16 @@ docs/            架构说明、界面设计说明、验证报告、README 截�
 ## 测试
 
 ```bash
-make test-backend      # 133 项 pytest
-make test-frontend     # tsc 类型检查 + 56 项 vitest
-make e2e               # 15 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+make test-backend      # 171 项 pytest
+make test-frontend     # tsc 类型检查 + 74 项 vitest
+make e2e               # 17 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
 ```
 
 更新 README 截图（先 `npx vite build` 并在 `:8000` 启动 API；用 `cwebp` 转 WebP，没有时退回 Python Pillow）：
 
 ```bash
 cd frontend
-npm run screenshots:readme                     # 重新生成全部 24 张
+npm run screenshots:readme                     # 重新生成全部 26 张
 # 只重拍部分截图、使用其他地址或浏览器：
 # ATLAS_SCREENSHOT_ONLY=atlas-search,compare-yuan-swipe npm run screenshots:readme
 # ATLAS_SCREENSHOT_BASE=http://127.0.0.1:8765 PW_CHROME=/path/to/chrome npm run screenshots:readme

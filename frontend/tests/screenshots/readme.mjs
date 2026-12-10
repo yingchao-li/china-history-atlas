@@ -162,13 +162,20 @@ try {
     await settle();
   });
 
-  await scene("atlas-population-1110", async () => {
-    // 1110: the Song census of Daguan 4 falls in the ±10-year window, so the Song is coloured by density; others are N/A
-    await setYear("1110");
+  await scene("atlas-population-1393", async () => {
+    // regional registered density (Ming registers of 1393) with the record of one division
+    await closePolity();
+    await setYear("1393");
     await mode("population");
-    await openPolity("宋");
-    await settle();
-  });
+    await page.getByTestId("population-legend").waitFor({ state: "visible" });
+    await camera([112, 31], 3.9);
+    await settle({ extra: 1300 });
+    const pos = await page.evaluate(() => window.__atlasPerf.map.project([120.2, 29.6]));
+    const box = await page.getByTestId("atlas-map").first().boundingBox();
+    await page.mouse.click(box.x + pos.x, box.y + pos.y);
+    await page.locator('[data-testid="region-popup"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+  }, () => page.locator(".maplibregl-popup-close-button").click());
 
   await scene("atlas-admin-layers-1410", async () => {
     await closePolity();
@@ -293,6 +300,21 @@ try {
   await scene("compare-yuan-overlay", async () => {
     await page.getByRole("button", { name: "叠加", exact: true }).click();
     await settle({ maps: 1 });
+  });
+
+  // ───────────── population
+  await goto("/population");
+  await scene("population-density", async () => {
+    await page.getByTestId("density-census_2020").waitFor({ state: "visible" });
+    await page.evaluate(() => document.querySelector('[data-testid="density-multiples"]').scrollIntoView({ block: "start" }));
+    await settle({ maps: 0, extra: 600 });
+  });
+  await scene("population-change", async () => {
+    await page.evaluate(() => document.querySelector('[data-testid="density-change"]').scrollIntoView({ block: "start" }));
+    const zj = page.getByTestId("density-change").locator('path[data-region="浙江"]').first();
+    await zj.hover();
+    await page.getByRole("tooltip").waitFor({ state: "visible" });
+    await settle({ maps: 0, extra: 300 });
   });
 
   // ───────────── statistics, sources, export

@@ -8,7 +8,9 @@ import LeftPanel from "@/components/LeftPanel";
 import MapLegend from "@/components/MapLegend";
 import RightPanel from "@/components/RightPanel";
 import SnapshotBanner from "@/components/SnapshotBanner";
-import { useForeignYear, useMapData, usePolities } from "@/hooks/useAtlasData";
+import PopulationLegend from "@/components/PopulationLegend";
+import { useForeignYear, useMapData, usePolities, usePopulationRegional } from "@/hooks/useAtlasData";
+import { nearestRegional, pickRegional } from "@/lib/population";
 import { usePlayback } from "@/hooks/usePlayback";
 import { PerfProfiler, perfMark } from "@/lib/perf";
 import AtlasMap from "@/maps/AtlasMap";
@@ -67,6 +69,12 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
   }, [flyTo]);
   useEffect(() => () => onMap?.(null), [onMap]);
 
+  // regional density follows the year the map shows, like the foreign overlay
+  const regional = usePopulationRegional(active && mode === "population");
+  const shownYear = q.data?.year ?? year;
+  const picked = useMemo(() => pickRegional(regional.data?.snapshots, shownYear), [regional.data, shownYear]);
+  const nearest = useMemo(() => (picked ? null : nearestRegional(regional.data?.snapshots, shownYear)), [picked, regional.data, shownYear]);
+
   const density = useMemo(() => {
     const out: Record<string, number | null> = {};
     for (const p of polities ?? []) out[p.name_zh] = p.population_density_per_km2;
@@ -98,6 +106,7 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
               onMap?.(m);
             }}
             populationDensity={density}
+            populationRegions={mode === "population" ? picked?.snapshot ?? null : null}
             lang={lang}
           /></PerfProfiler>
           <PerfProfiler id="SnapshotBanner"><SnapshotBanner payload={q.data} loading={q.isFetching} spheresShown={spheresShown} /></PerfProfiler>
@@ -134,10 +143,8 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
               <button className="ml-2 font-medium text-azurite hover:underline" onClick={() => setYear(2026)}>跳到2026年</button>
             </div>
           )}
-          {mode === "population" && !modern && (
-            <div className="material floating absolute right-14 top-3 z-10 max-w-[280px] rounded-[12px] px-3 py-2 text-[12px]">
-              按户籍登记口数/直接管辖面积着色；没有记录（±10年内）的政权显示为灰色 N/A。系统没有人口空间分布数据，不做插值。
-            </div>
+          {mode === "population" && regional.data && (
+            <PopulationLegend active={picked?.snapshot ?? null} offset={picked?.offset ?? null} nearest={nearest} />
           )}
         </main>
         <PerfProfiler id="RightPanel"><RightPanel payload={q.data} polities={polities} /></PerfProfiler>

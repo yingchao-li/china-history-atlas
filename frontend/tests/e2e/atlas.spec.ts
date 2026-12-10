@@ -222,3 +222,49 @@ test("scenario 13 – sources without a main polity still label the largest poli
   // no polity is styled as the main dynasty when the source does not name one
   await expect(page.locator(".atlas-label--main:visible")).toHaveCount(0);
 });
+
+test("scenario 14 – population page: four regional records on one scale, comparable changes, sources", async ({ page }) => {
+  await page.goto("/population");
+  await expect(page.getByTestId("population-page")).toBeVisible();
+  for (const id of ["ming_1393", "ming_1578", "census_2010", "census_2020"]) await expect(page.getByTestId(`density-${id}`)).toBeVisible();
+  // divisions without a record are drawn (hatched), never coloured as density 0
+  await expect(page.getByTestId("density-ming_1393").locator('path[data-region="贵州"]')).toHaveAttribute("fill", /url\(#na-/);
+  // hover shows the numbers
+  await page.getByTestId("density-ming_1393").locator('path[data-region="浙江"]').hover();
+  await expect(page.getByRole("tooltip")).toContainText("浙江");
+  await expect(page.getByRole("tooltip")).toContainText("1049 万");
+  // the Ming comparison lists the decline of Zhejiang's registered persons
+  const change = page.getByTestId("change-table");
+  await expect(change.locator("tr", { hasText: "浙江" })).toContainText("-50.9%");
+  await page.getByRole("tab", { name: "2010年 → 2020年" }).click();
+  await expect(change.locator("tr", { hasText: "广东" })).toContainText("+20.8%");
+  // records table with provenance
+  await page.getByTestId("regional-table").getByRole("tab", { name: "1578年" }).click();
+  await expect(page.getByTestId("regional-table")).toContainText("60,692,856");
+  await expect(page.getByTestId("regional-table")).toContainText("大明会典");
+});
+
+test("scenario 15 – population map mode: regional density within ±10 years, N/A outside, popup with the record", async ({ page }) => {
+  await page.goto("/?perf=1");
+  await page.getByTestId("map-mode").selectOption("population");
+  await goYear(page, "1500");
+  const legend = page.getByTestId("population-legend");
+  await expect(legend).toContainText("10年内没有分区户口记录");
+  await legend.getByRole("button", { name: /1578/ }).click();
+  await expect(page.getByTestId("current-year")).toContainText("1578");
+  await expect(legend).toContainText("万历六年");
+  await goYear(page, "1393");
+  await expect(legend).toContainText("洪武二十六年");
+  await page.evaluate(() => (window as unknown as { __atlasPerf: { map: { jumpTo: (o: unknown) => void } } }).__atlasPerf.map.jumpTo({ center: [118, 30], zoom: 4.5 }));
+  await page.waitForTimeout(1200);
+  const pos = await page.evaluate(() => {
+    const p = (window as unknown as { __atlasPerf: { map: { project: (c: number[]) => { x: number; y: number } } } }).__atlasPerf.map.project([120.2, 29.6]);
+    return { x: p.x, y: p.y };
+  });
+  const box = (await page.getByTestId("atlas-map").first().boundingBox())!;
+  await page.mouse.click(box.x + pos.x, box.y + pos.y);
+  const popup = page.locator('[data-testid="region-popup"]');
+  await expect(popup).toContainText("浙江");
+  await expect(popup).toContainText("10,487,567");
+  await expect(popup).toContainText("有记载");
+});

@@ -4,6 +4,7 @@
 |---|---|---|
 | 本项目源代码（`backend/`、`frontend/src/`、`scripts/`） | MIT（见 `LICENSE`） | |
 | `data/curated/*.json`（本项目整理表） | CC BY 4.0 | 每条记录另附原始出处，引用时请同时注明原始文献。 |
+| `data/curated/geo/china_provinces_ne.geojson` | 公有领域 | 由 Natural Earth admin-1 派生（`scripts/preprocessing/build_modern_provinces.py`）。 |
 | `data/raw/jiangshan/` 及由其派生的 `data/validated/` 图层 | **GPL-3.0** | 江山时序 Jiangshan Atlas（https://github.com/DeanChensj/jiangshan-map）。转载请注明“江山时序 Jiangshan Atlas”及其上游来源。其郡/州/府层源自 CHGIS，不在本项目中。 |
 | `data/raw/hb/` 及派生图层 | **GPL-3.0** | historical-basemaps，André Ourednik（https://github.com/aourednik/historical-basemaps）。 |
 | `data/raw/ne/` 及派生图层 | 公有领域 | Made with Natural Earth. |

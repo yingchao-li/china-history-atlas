@@ -310,7 +310,23 @@ def stats_year(year: int = Depends(year_dep), source: str = SourceQ, store: Atla
 
 @app.get("/api/population", tags=["statistics"])
 def population(store: AtlasStore = Depends(store_dep)):
+    """National register and census totals, each with source, data label and confidence."""
     return svc.population_table(store)
+
+
+@app.get("/api/population/regional", tags=["statistics"])
+def population_regional(tolerance: float = Query(0.03, ge=0.005, le=0.2, description="outline simplification (degrees)"),
+                        store: AtlasStore = Depends(store_dep)):
+    """Recorded population by first-level division with density, centre of population and comparable changes."""
+    from ..services import population as pop
+    return pop.get_payload(store, tolerance)
+
+
+@app.get("/api/population/regional/at/{year}", tags=["statistics"])
+def population_regional_at(year: int = Depends(year_dep), store: AtlasStore = Depends(store_dep)):
+    """Which regional record (if any) the map shows for a year (±10 years, nearest wins, no interpolation)."""
+    from ..services import population as pop
+    return pop.at_year(store, year)
 
 
 # ------------------------------------------------------------------------------- compare / export

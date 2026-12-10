@@ -1,5 +1,5 @@
 import type {
-  CoverageInfo, FC, ForeignInfluence, MapPayload, ModernMap, PolitySummary, PopulationRecord, Resolution, SourceInfo,
+  CoverageInfo, FC, ForeignInfluence, MapPayload, ModernMap, PolitySummary, PopulationRecord, RegionalPopulation, Resolution, SourceInfo,
   TimelineEvent, YearsInfo, YellowRiverCourse, YellowRiverEvent, YellowRiverPeriod,
 } from "@/types/atlas";
 
@@ -57,7 +57,8 @@ export const api = {
     get<{ series: { snapshot_id: string; valid_from: number; valid_to: number; polity_zh: string | null; direct_km2: number; other_control_km2: number }[]; note_zh: string }>(
       `/api/statistics/series?source=${source}`,
     ),
-  population: () => get<{ meta: { warning_zh: string }; records: PopulationRecord[] }>("/api/population"),
+  population: () => get<{ meta: { warning_zh: string; data_label_note_zh?: string; title?: string }; records: PopulationRecord[] }>("/api/population"),
+  populationRegional: () => get<RegionalPopulation>("/api/population/regional"),
   modern: (year: number, view: string) => get<ModernMap & { area?: Record<string, number | string> }>(`/api/modern/${year}?view=${view}&zoom=5`),
   yellowRiver: (year: number) => get<YellowRiverCourse>(`/api/yellow-river/${year}`),
   yellowRiverEvents: () => get<{ meta: Record<string, string>; events: YellowRiverEvent[] }>("/api/yellow-river/events"),

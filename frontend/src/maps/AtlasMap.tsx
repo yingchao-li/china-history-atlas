@@ -5,7 +5,8 @@ import { perfCount, perfMark, perfSetData, perfSetDataSkipped, perfState } from 
 import { formatYear } from "@/lib/years";
 import { useBasemap, useReference } from "@/hooks/useAtlasData";
 import type { LayerId, LayerSetting, MapMode } from "@/stores/atlasStore";
-import type { ForeignPointProps, ForeignYear, MapPayload, SphereProps, TerritoryProps } from "@/types/atlas";
+import type { ForeignPointProps, ForeignYear, MapPayload, RegionalSnapshot, RegionProps, SphereProps, TerritoryProps } from "@/types/atlas";
+import { regionPopup } from "./populationPopup";
 import { pointPopup, spherePopup } from "./foreignPopup";
 import { territoryLabelRanks } from "./labelRanks";
 import { MarkerSet, popupContent, type MarkerItem } from "./markers";
@@ -32,6 +33,8 @@ interface Props {
   onMapReady?: (map: MLMap) => void;
   overlays?: MapOverlays;
   populationDensity?: Record<string, number | null>;
+  /** Regional density record shown in population mode (null = none within ±10 years: no regional layer). */
+  populationRegions?: RegionalSnapshot | null;
   initialView?: { center: [number, number]; zoom: number };
   showControls?: boolean;
   interactive?: boolean;
@@ -46,6 +49,17 @@ const asFC = (g?: GeoJSON.Geometry | null): GeoJSON.FeatureCollection =>
 
 const SPEC = layerSpecs();
 
+/** Group draw order: the regional population layers sit right above the polity fills. */
+function withPopulation(order: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const g of order) {
+    out.push(g);
+    if (g === "territories") out.push("population");
+  }
+  if (!out.includes("population")) out.push("population");
+  return [...out, "overlay"];
+}
+
 function withColors(fc: GeoJSON.FeatureCollection | null | undefined, key: string): GeoJSON.FeatureCollection {
   if (!fc) return EMPTY;
   return {
@@ -59,7 +73,7 @@ function withColors(fc: GeoJSON.FeatureCollection | null | undefined, key: strin
 }
 
 export default function AtlasMap({
-  payload, foreign, mode, layers, layerOrder, selectedPolity, onSelectPolity, onMapReady, overlays, populationDensity,
+  payload, foreign, mode, layers, layerOrder, selectedPolity, onSelectPolity, onMapReady, overlays, populationDensity, populationRegions,
   initialView = { center: [108, 34], zoom: 3.2 }, showControls = true, interactive = true, lang = "zh", className, testId,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -77,6 +91,8 @@ export default function AtlasMap({
   const hovered = useRef<string | number | null>(null);
   const onSelectRef = useRef(onSelectPolity);
   onSelectRef.current = onSelectPolity;
+  const popRef = useRef<RegionalSnapshot | null | undefined>(null);
+  popRef.current = mode === "population" ? populationRegions : null;
 
   // ------------------------------------------------------------------ init
   useEffect(() => {
@@ -105,7 +121,7 @@ export default function AtlasMap({
       for (const [id, src] of Object.entries(emptySources())) map.addSource(id, src);
       registerPatterns(map);
       for (const spec of SPEC.base) map.addLayer(spec);
-      for (const group of [...layerOrder, "overlay"]) for (const spec of SPEC[group] ?? []) map.addLayer(spec);
+      for (const group of withPopulation(layerOrder)) for (const spec of SPEC[group] ?? []) map.addLayer(spec);
       const onMove = (e: MapLayerMouseEvent) => {
         const f = e.features?.[0];
         if (hovered.current !== null) map.setFeatureState({ source: "territories", id: hovered.current }, { hover: false });
@@ -124,6 +140,16 @@ export default function AtlasMap({
         popupRef.current = new maplibregl.Popup({ offset: 10, maxWidth: "340px", closeButton: true }).setLngLat(lngLat).setDOMContent(content).addTo(map);
       };
       map.on("click", (e) => {
+        const pop = popRef.current;
+        if (pop) {
+          const hit = map.queryRenderedFeatures(e.point, { layers: ["pop-fill", "pop-na"].filter((id) => map.getLayer(id)) })[0];
+          const full = hit && pop.regions.features.find((f) => f.properties.region === hit.properties?.region)?.properties;
+          if (full) {
+            showPopup(e.lngLat, regionPopup(full as RegionProps, pop));
+            map.setFilter("pop-line-hover", ["==", ["get", "region"], full.region]);
+            return;
+          }
+        }
         const fy = foreignRef.current;
         if (fy) {
           // queryRenderedFeatures flattens nested properties to strings, so look the full records up by id
@@ -144,6 +170,10 @@ export default function AtlasMap({
         const p = hits[0]?.properties as TerritoryProps | undefined;
         onSelectRef.current?.(p ? (p.polity_name_zh ?? p.name_zh) : null, p);
       });
+      for (const id of ["pop-fill", "pop-na"]) {
+        map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+        map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+      }
       for (const id of ["fi-terr-ring", "fi-terr-solid", "fi-port"])
         if (map.getLayer(id)) {
           map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
@@ -303,6 +333,7 @@ export default function AtlasMap({
     setData("overlay-diff", asFC(overlays?.diff));
   }, [ready, overlays?.a, overlays?.b, overlays?.diff]);
 
+  const regionalOn = mode === "population" && !!populationRegions;
   // ------------------------------------------------------------------ style by mode & layer settings
   useEffect(() => {
     const map = mapRef.current;
@@ -334,8 +365,10 @@ export default function AtlasMap({
     }
     const t = layers.territories;
     // map-mode specific territory styling
+    // population mode with a regional record: the polity fill would compete with the density colours, keep its outlines only
     const fillOpacity =
-      mode === "physical" ? 0.06 : mode === "admin" ? 0.18 : mode === "uncertainty" ? 0.5 : FILL_OPACITY_BY_CONTROL;
+      mode === "population" && regionalOn ? 0
+        : mode === "physical" ? 0.06 : mode === "admin" ? 0.18 : mode === "uncertainty" ? 0.5 : FILL_OPACITY_BY_CONTROL;
     op("terr-fill", "fill-opacity", typeof fillOpacity === "number" ? fillOpacity * t.opacity : ["*", fillOpacity, t.opacity]);
     const color: unknown =
       mode === "uncertainty"
@@ -372,14 +405,13 @@ export default function AtlasMap({
       const l = layers[id];
       markersRef.current?.[set].setDensity(l?.visible ? dens[l.labels] : 0);
     }
-  }, [ready, mode, layers, payload?.modern]);
+  }, [ready, mode, layers, payload?.modern, regionalOn]);
 
   // layer order
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    for (const group of layerOrder) for (const spec of SPEC[group] ?? []) if (map.getLayer(spec.id)) map.moveLayer(spec.id);
-    for (const spec of SPEC.overlay) if (map.getLayer(spec.id)) map.moveLayer(spec.id);
+    for (const group of withPopulation(layerOrder)) for (const spec of SPEC[group] ?? []) if (map.getLayer(spec.id)) map.moveLayer(spec.id);
   }, [ready, layerOrder]);
 
   // selection highlight
@@ -388,6 +420,18 @@ export default function AtlasMap({
     if (!ready || !map) return;
     for (const id of ["terr-selected", "terr-selected-glow"]) if (map.getLayer(id)) map.setFilter(id, ["==", ["get", "polity_name_zh"], selectedPolity ?? "__none__"]);
   }, [ready, selectedPolity, territories]);
+
+  // population mode: regional density record (replaces the per-polity colouring while it is shown)
+  const popFeatures = mode === "population" ? populationRegions?.regions ?? null : null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    setData("pop-regions", popFeatures ?? EMPTY);
+    const on = !!popFeatures;
+    for (const spec of SPEC.population) if (map.getLayer(spec.id)) map.setLayoutProperty(spec.id, "visibility", on ? "visible" : "none");
+    if (map.getLayer("pop-line-hover")) map.setFilter("pop-line-hover", ["==", ["get", "region"], "__none__"]);
+    if (!on) popupRef.current?.remove();
+  }, [ready, popFeatures]);
 
   // population mode: feature-state per polity
   useEffect(() => {

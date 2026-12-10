@@ -179,7 +179,8 @@ def _group_by_polity(feats: list[Feat]) -> dict[str, list[Feat]]:
 def _population_for(store: AtlasStore, key: str | None, year: int, window: int = 25) -> dict | None:
     if not key:
         return None
-    recs = [r for r in store.json("population.json")["records"] if r.get("polity_key") == key]
+    from .population import national_records
+    recs = [r for r in national_records(store)["records"] if r.get("polity_key") == key]
     recs = [r for r in recs if abs(r["year"] - year) <= window]
     if not recs:
         return None
@@ -324,7 +325,8 @@ def main_area_series(store: AtlasStore, source: str = "jiangshan") -> dict:
 
 
 def population_table(store: AtlasStore) -> dict:
-    return store.json("population.json")
+    from .population import national_records
+    return national_records(store)
 
 
 def coverage(store: AtlasStore) -> dict:

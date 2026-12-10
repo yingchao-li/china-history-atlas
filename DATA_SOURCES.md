@@ -13,7 +13,7 @@
 | `toolbay` | cnhistory / 山河时序（keosu，抽取自 toolbay.cc） | ✅ 已下载，commit `083c5ecedc18` | **未声明** | **否** | 仅限研究的第三源：643 个年度区间（前772—2017），覆盖春秋 |
 | `ne` | Natural Earth 1:10m / 1:50m（5.2.0-pre） | ✅ 已下载（GitHub 镜像），commit `ca96624a56bd` | 公有领域 | 是 | 现代参考水系、湖泊、海岸线、陆地底图、山脉沙漠、实际管辖国界、争议区 |
 | `ne_chn` | Natural Earth 中国视角（`*_countries_chn`、`maritime_indicator_chn`） | ✅ 同上 | 公有领域 | 是 | 现代官方地图展示口径（台湾、藏南、港澳、南海断续线） |
-| `curated` | 本项目整理表 | ✅ | CC BY 4.0（每条带出处） | 是 | 黄河事件与流路分期、户籍/普查人口、时期与政权存续年表、列强在华势力范围 |
+| `curated` | 本项目整理表 | ✅ | CC BY 4.0（每条带出处） | 是 | 黄河事件与流路分期、户籍/普查人口（全国与分区）、时期与政权存续年表、列强在华势力范围 |
 | `chgis` | CHGIS V6（哈佛/复旦） | ❌ `dataverse.harvard.edu` 被网络拦截 | 学术非商业，**禁止再分发** | 否 | 已写本机获取说明（`scripts/download/manual_sources.md`） |
 | `tan_atlas` | 谭其骧主编《中国历史地图集》 | — 无开放矢量版本 | 版权所有 | 否 | 仅作参考（江山时序以其为核对依据） |
 | `hydrosheds` | HydroSHEDS / HydroRIVERS / HydroLAKES | ❌ `data.hydrosheds.org` 被拦截 | 署名免费 | 是 | 可选（高分辨率现代水系） |
@@ -69,7 +69,16 @@
 - `yellow_river_events.json`：24 个黄河决口/改道/治理/尾闾事件，每条至少一个出处（《汉书》《宋史·河渠志》《金史·河渠志》
   《元史》《明史·河渠志》《清史稿》、袁仲翔等《中国历代治河》、黄河口研究论文等）。坐标是今县城/城镇代理点。
 - `yellow_river_periods.json`：13 个流路分期，以及每期可用几何的匹配状态（相符/不符/现代近似/无数据）。
-- `population.json`：31 条户籍登记或人口普查数，每条带出处；古代数字是登记户口，不是人口估计。
+- `population.json`：31 条全国户籍登记或人口普查数，每条带 `source_id`、`source_url`、`citation`、`license`、`valid_from/valid_to`、
+  `temporal_precision`、`spatial_precision`、`confidence_level`、`reconstruction_method`、`data_label`（全部为 Recorded）；古代数字是登记户口，不是人口估计。
+- `population_regional.json`（Phase II-D，2026-12-10 核对）：四个年份的**分区**户口/人口，挂接一级政区多边形算密度：
+  - 1393 洪武二十六年、1578 万历六年：逐项转录《大明会典》卷十九（中华典藏全文），南、北直隶由原书分列的直隶府州相加（分项随记录保存）；
+    1393 年分项合计与原书总计（户 10,652,870、口 60,545,812）完全一致，并与《明史·地理志》《续文献通考》抽查一致；
+    1578 年户数一致，口数分项合计比原书总计少 1,000（两次独立转录相同，已在数据中注明）。多边形为江山时序 `s_ming_a0`（1388—1407）与 `s_ming_b`（1513—1616）。
+    1393 年贵州尚未设布政司、辽东为都司卫所，标为“无记录”（N/A），不分摊。
+  - 2010、2020：国家统计局第六次人口普查主要数据公报第1、2号，第七次人口普查公报第一、三号（31 省区市常住人口逐项与公报合计一致；港澳台为公报所引数字）。
+  - 现代省界：`data/curated/geo/china_provinces_ne.geojson`，由 `scripts/preprocessing/build_modern_provinces.py` 从 Natural Earth admin-1（公有领域）派生，
+    按本项目现代地图口径并入台湾、港澳、西沙南沙与藏南，简化到 0.01°。
 - `periods.json`：时期与政权存续年表（含并存政权）。
 - `foreign_influence.json`（2026-12-10 核对）：1842 年起列强在华的**势力范围**（10 项）、**租借地/割让地**（9 处，点状）和**通商口岸**（42 处，点状），
   另有 28 份条约或照会和 46 条出处。每个要素都带 `source_id`、`source_url`、`citation`、`license`、`valid_from/valid_to`、`temporal_precision`、

@@ -342,6 +342,10 @@ select.field {
   padding: 0 6px;
   margin: 0 10px 10px 0 !important;
 }
+/* popups open above the floating cards that sit on the map (legend, banners) */
+.maplibregl-popup {
+  z-index: 20;
+}
 .maplibregl-popup-content {
   border-radius: 14px !important;
   padding: 14px 16px 12px !important;

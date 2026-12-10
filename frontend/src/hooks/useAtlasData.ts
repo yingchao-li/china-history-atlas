@@ -19,6 +19,9 @@ export const useEventTimeline = () => useQuery({ queryKey: ["event-timeline"], q
 export const useYellowRiverEvents = () => useQuery({ queryKey: ["yr-events"], queryFn: api.yellowRiverEvents, ...STATIC });
 export const useYellowRiverCourses = () => useQuery({ queryKey: ["yr-courses"], queryFn: api.yellowRiverCourses, ...STATIC });
 export const usePopulation = () => useQuery({ queryKey: ["population"], queryFn: api.population, ...STATIC });
+/** Regional records (≈100 KB gzipped, static): fetched once, only where `enabled` (population mode or page). */
+export const usePopulationRegional = (enabled = true) =>
+  useQuery({ queryKey: ["population-regional"], queryFn: api.populationRegional, enabled, ...STATIC });
 /** Late-Qing spheres of influence, leased territories and treaty ports. One small static payload
  *  (~36 KB gzip) for all years; it is only requested once a visible layer needs it. */
 export const useForeignInfluence = (enabled: boolean) =>

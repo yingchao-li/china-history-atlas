@@ -11,6 +11,7 @@ import AtlasPage from "@/pages/AtlasPage";
 const YellowRiverPage = lazy(() => import("@/pages/YellowRiverPage"));
 const ComparePage = lazy(() => import("@/pages/ComparePage"));
 const StatisticsPage = lazy(() => import("@/pages/StatisticsPage"));
+const PopulationPage = lazy(() => import("@/pages/PopulationPage"));
 const SourcesPage = lazy(() => import("@/pages/SourcesPage"));
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/" element={null} />
             <Route path="/yellow-river" element={<YellowRiverPage />} />
             <Route path="/compare" element={<ComparePage />} />
+            <Route path="/population" element={<PopulationPage />} />
             <Route path="/statistics" element={<StatisticsPage />} />
             <Route path="/sources" element={<SourcesPage />} />
           </Routes>

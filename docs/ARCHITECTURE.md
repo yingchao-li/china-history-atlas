@@ -87,7 +87,23 @@ API: see http://localhost:8000/docs. Main endpoints: `/api/years`, `/api/map/{ye
 ## Map lifecycle
 
 `App` renders `AtlasPage` permanently and only hides it (`display:none`) while another page is shown, so the MapLibre instance, its sources, layers and camera survive route changes; on return `map.resize()` runs once. While hidden the page loads nothing, runs no playback and exposes no canvas to the export dialog (`active` prop). The Yellow River and Comparison pages create their own map instances (their cameras and layer sets differ) and destroy them when left. ECharts is loaded on first use (`charts/EChart.tsx` → `EChartImpl.tsx`). Hashed `/assets/*` are served `immutable`, `index.html` as `no-cache`.
-* **Pages**: Atlas, Yellow River Explorer, Comparison (side-by-side/swipe/overlay with camera sync), Statistics (ECharts), Data sources.
+* **Pages**: Atlas, Yellow River Explorer, Comparison (side-by-side/swipe/overlay with camera sync), Population, Statistics (ECharts), Data sources.
+
+## Population (Phase II-D/E)
+
+`data/curated/population.json` (national totals) and `data/curated/population_regional.json` (records by first-level division) →
+`backend/atlas/services/population.py` → `GET /api/population`, `GET /api/population/regional`, `GET /api/population/regional/at/{year}`.
+Both curated files are read directly (no data rebuild after an edit) and validated on load; the pipeline's validation step runs the same checks.
+
+- Outlines: Jiangshan admin snapshots by id (`AtlasStore.snapshot_by_id`) for the Ming records, `data/curated/geo/china_provinces_ne.geojson` for the
+  censuses. Density = recorded persons ÷ geodesic area of the outline. A division in an outline set without a record is `status: no_record` (N/A).
+- Every record carries a `display_window` (±10 years, clipped to the outline snapshot's validity). The map picks the nearest record whose window
+  contains the year (ties → later); the same rule is implemented in `frontend/src/lib/population.ts` (`pickRegional`) and tested on both sides.
+- Changes are only computed for the curated comparisons (same divisions: 1393→1578, 2010→2020). The centre of population is a weighted spherical
+  mean of the divisions' representative points.
+- Frontend: population map mode adds the `pop-regions` source (layers `pop-fill`, `pop-na`, `pop-na-hatch`, `pop-line`) right above the polity fills
+  and hides the polity fill while a regional record is shown; `/population` draws the small multiples as SVG with a shared Albers equal-area
+  projection (`lib/projection.ts`), so no extra map instances are created.
 
 ## Foreign spheres of influence (separate layer)
 

@@ -66,6 +66,7 @@ export default function TopBar({ onExport }: { onExport: () => void }) {
     ["/", t("atlas")],
     ["/yellow-river", t("yellowRiver")],
     ["/compare", t("compare")],
+    ["/population", t("population")],
     ["/statistics", t("statistics")],
     ["/sources", t("dataSources")],
   ];
