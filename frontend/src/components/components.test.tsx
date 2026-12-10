@@ -80,7 +80,7 @@ describe("SnapshotBanner", () => {
   });
   it("shows no warning dot when the snapshot fits the year", async () => {
     useAtlas.setState({ bannerOpen: false });
-    const payload = { year: -500, territories: { type: "FeatureCollection", features: [], resolution: res({ gap_years: 0, mode: "exact" }) } } as unknown as MapPayload;
+    const payload = { year: -500, territories: { type: "FeatureCollection", features: [], resolution: res({ gap_years: 0, mode: "exact_snapshot" }) } } as unknown as MapPayload;
     render(<SnapshotBanner payload={payload} loading={false} />);
     expect(screen.getByTestId("snapshot-banner-chip")).toBeInTheDocument();
     expect(screen.queryByTestId("snapshot-banner-warn")).toBeNull();
