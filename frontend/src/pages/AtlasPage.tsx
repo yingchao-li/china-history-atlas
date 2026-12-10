@@ -16,7 +16,12 @@ import { useAtlas } from "@/stores/atlasStore";
 import PlaybackControls from "@/timeline/PlaybackControls";
 import Timeline from "@/timeline/Timeline";
 
-export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void }) {
+/**
+ * The Atlas page stays mounted while other pages are shown (see App), so the MapLibre instance, its sources and
+ * its camera survive route changes. `active` is false while hidden: nothing is fetched, no playback runs, and the
+ * export button gets no canvas.
+ */
+export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap | null) => void; active?: boolean }) {
   const year = useAtlas((s) => s.year);
   const setYear = useAtlas((s) => s.setYear);
   const source = useAtlas((s) => s.source);
@@ -34,9 +39,19 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
     terrainAvailable().then(setHasTerrain);
   }, []);
 
-  const q = useMapData();
+  const q = useMapData(undefined, undefined, active);
   const ready = !q.isFetching && q.data?.year === year;
-  usePlayback(ready);
+  usePlayback(active && ready);
+  useEffect(() => {
+    // the container was display:none: let MapLibre re-measure it once the layout is back
+    if (!active) {
+      onMap?.(null);
+      return;
+    }
+    onMap?.(map.current);
+    const id = requestAnimationFrame(() => map.current?.resize());
+    return () => cancelAnimationFrame(id);
+  }, [active, onMap]);
   useEffect(() => {
     if (q.data) perfMark("data-arrived", q.data.year);
   }, [q.data]);
@@ -44,7 +59,7 @@ export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void
   // follow the year the map actually shows (q.data.year), so the overlay never runs ahead of the polities
   const foreign = useForeignYear(q.data?.year ?? year);
   const spheresShown = layers.foreign_spheres.visible && !!foreign?.spheres.features.length;
-  const pol = usePolities(year, source);
+  const pol = usePolities(year, source, active);
   const polities = modern ? [] : pol.data?.polities;
 
   useEffect(() => {

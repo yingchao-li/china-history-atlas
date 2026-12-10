@@ -138,9 +138,12 @@ interface AtlasState {
   layerOrder: LayerId[];
   selectedPolity: string | null;
   selectedEventId: string | null;
+  /** Year under the pointer while the timeline is being dragged (preview only; `null` otherwise). */
+  scrubYear: number | null;
   leftTab: string;
   flyTo: { lon: number; lat: number; zoom?: number; ts: number } | null;
   setYear: (y: number) => void;
+  setScrubYear: (y: number | null) => void;
   step: (d: number) => void;
   setPlaying: (p: boolean) => void;
   setDirection: (d: 1 | -1) => void;
@@ -174,9 +177,11 @@ export const useAtlas = create<AtlasState>()(
       layerOrder: LAYER_ORDER_DEFAULT,
       selectedPolity: null,
       selectedEventId: null,
+      scrubYear: null,
       leftTab: "periods",
       flyTo: null,
       setYear: (y) => set({ year: clampYear(y) }),
+      setScrubYear: (y) => set({ scrubYear: y === null ? null : clampYear(y) }),
       step: (d) => set((s) => ({ year: stepYear(s.year, d) })),
       setPlaying: (playing) => set({ playing }),
       setDirection: (direction) => set({ direction }),
@@ -241,10 +246,15 @@ export const useAtlas = create<AtlasState>()(
 if (perfEnabled) {
   perfState.store = useAtlas;
   let last = useAtlas.getState().year;
+  let lastScrub = useAtlas.getState().scrubYear;
   useAtlas.subscribe((st) => {
     if (st.year !== last) {
       last = st.year;
       perfMark("year-set", st.year);
+    }
+    if (st.scrubYear !== lastScrub) {
+      lastScrub = st.scrubYear;
+      if (st.scrubYear !== null) perfMark("scrub-set", st.scrubYear);
     }
   });
 }

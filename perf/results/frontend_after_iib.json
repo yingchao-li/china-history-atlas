@@ -1,0 +1,1003 @@
+{
+ "label": "after_iib",
+ "base": "http://127.0.0.1:8000",
+ "chrome": "/usr/bin/google-chrome",
+ "when": "2026-12-10T21:08:43.577Z",
+ "note": "headless Chrome, SwiftShader software WebGL, 1600x960 @1x",
+ "scenarios": {
+  "step_sequential": {
+   "steps": 60,
+   "to_idle_ms": {
+    "n": 60,
+    "p50": 111,
+    "p95": 483.2,
+    "max": 502.7,
+    "mean": 151.4
+   },
+   "to_data_ms": {
+    "n": 60,
+    "p50": 96.5,
+    "p95": 108.2,
+    "max": 112,
+    "mean": 82.5
+   },
+   "same_snapshot_steps": 50,
+   "to_idle_same_snapshot_ms": {
+    "n": 50,
+    "p50": 109,
+    "p95": 112.3,
+    "max": 113.9,
+    "mean": 88.5
+   },
+   "to_idle_changed_snapshot_ms": {
+    "n": 10,
+    "p50": 468.7,
+    "p95": 502.7,
+    "max": 502.7,
+    "mean": 465.8
+   },
+   "api_map_requests": 57,
+   "api_map_requests_per_step": 0.95,
+   "setData_calls": 23,
+   "setData_calls_per_step": 0.4,
+   "setData_per_source_per_step": {
+    "canals": 0.03,
+    "territories": 0.17,
+    "regions": 0.17,
+    "routes": 0.02
+   },
+   "long_tasks": {
+    "count": 51,
+    "total_ms": 4630,
+    "max_ms": 131
+   },
+   "map_inits": 1,
+   "map_removes": 0
+  },
+  "step_random_jump": {
+   "jumps": 12,
+   "to_idle_ms": {
+    "n": 12,
+    "p50": 431.3,
+    "p95": 469.4,
+    "max": 479.8,
+    "mean": 431.9
+   },
+   "to_data_ms": {
+    "n": 12,
+    "p50": 82.1,
+    "p95": 100.7,
+    "max": 101.1,
+    "mean": 80.9
+   },
+   "api_map_requests": 36,
+   "per_year": [
+    {
+     "year": 1111,
+     "to_data": 88.5,
+     "to_idle": 415.29999999981374
+    },
+    {
+     "year": -221,
+     "to_data": 77.80000000004657,
+     "to_idle": 443
+    },
+    {
+     "year": 1820,
+     "to_data": 90.30000000004657,
+     "to_idle": 460.80000000004657
+    },
+    {
+     "year": 280,
+     "to_data": 64.69999999995343,
+     "to_idle": 417.80000000004657
+    },
+    {
+     "year": 1279,
+     "to_data": 74.69999999995343,
+     "to_idle": 434.5
+    },
+    {
+     "year": -500,
+     "to_data": 46.5999999998603,
+     "to_idle": 374.30000000004657
+    },
+    {
+     "year": 960,
+     "to_data": 81.70000000018626,
+     "to_idle": 428
+    },
+    {
+     "year": 1500,
+     "to_data": 100.4000000001397,
+     "to_idle": 479.80000000004657
+    },
+    {
+     "year": 750,
+     "to_data": 70.60000000009313,
+     "to_idle": 400.60000000009313
+    },
+    {
+     "year": 1368,
+     "to_data": 101.0999999998603,
+     "to_idle": 460
+    },
+    {
+     "year": 420,
+     "to_data": 91.80000000004657,
+     "to_idle": 421
+    },
+    {
+     "year": 1700,
+     "to_data": 82.5,
+     "to_idle": 447.4000000001397
+    }
+   ],
+   "long_tasks": {
+    "count": 54,
+    "total_ms": 4819,
+    "max_ms": 133
+   }
+  },
+  "step_revisit_cached": {
+   "jumps": 8,
+   "to_idle_ms": {
+    "n": 8,
+    "p50": 370.8,
+    "p95": 406.5,
+    "max": 414.1,
+    "mean": 375.3
+   },
+   "api_map_requests": 0,
+   "setData_calls_per_jump": 9.5
+  },
+  "same_snapshot": {
+   "years": [
+    618,
+    619,
+    620,
+    621
+   ],
+   "snapshot_ids": [
+    "s_tang_0",
+    "s_tang_0",
+    "s_tang_0",
+    "s_tang_0b"
+   ],
+   "api_requests_for_3_steps": 6,
+   "api_requests_urls": [
+    "/api/polities/619?source=auto",
+    "/api/map/621?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,yellow_river,lakes,paleo_sea,walls,canals,routes,cities,events&have=territories:65664541d6fb,regions:e7a0c90e645f,rivers:2c07d71b8cf4,lakes:0bec99981b87,coastlines:e63bc2f71320,walls:36c2bd785c08,canals:d6b422cedb5f,routes:fa9fcb9aee35,cities:a724a1818bed,cities:1e9759ae570c,events:36c2bd785c08,events:7e4126e950be,yellow_river:48b752ae9f06",
+    "/api/polities/620?source=auto",
+    "/api/map/622?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,yellow_river,lakes,paleo_sea,walls,canals,routes,cities,events&have=territories:1cbcee165574,territories:65664541d6fb,regions:65fc7c9ab442,regions:e7a0c90e645f,rivers:2c07d71b8cf4,lakes:0bec99981b87,coastlines:e63bc2f71320,walls:36c2bd785c08,canals:d6b422cedb5f,routes:fa9fcb9aee35,cities:d11037c0ff4a,cities:a724a1818bed,cities:1e9759ae570c,events:8e75514416c9,events:36c2bd785c08,events:7e4126e950be,yellow_river:48b752ae9f06",
+    "/api/polities/621?source=auto",
+    "/api/map/623?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,yellow_river,lakes,paleo_sea,walls,canals,routes,cities,events&have=territories:1cbcee165574,territories:65664541d6fb,regions:65fc7c9ab442,regions:e7a0c90e645f,rivers:2c07d71b8cf4,lakes:0bec99981b87,coastlines:e63bc2f71320,walls:36c2bd785c08,canals:d6b422cedb5f,routes:fa9fcb9aee35,cities:3735274fbeb2,cities:d11037c0ff4a,cities:a724a1818bed,cities:1e9759ae570c,events:557d019fd621,events:8e75514416c9,events:36c2bd785c08,events:7e4126e950be,yellow_river:48b752ae9f06"
+   ],
+   "setData_calls_for_3_steps": 2,
+   "setData_by_source": {
+    "territories": 1,
+    "regions": 1
+   },
+   "ideal": "0 requests and 0 setData calls when the snapshot did not change"
+  },
+  "hold_arrow_key": {
+   "steps": 120,
+   "held_ms": 14870,
+   "final_year": 420,
+   "last_year_rendered": 420,
+   "stale_final_state": false,
+   "settle_after_release_ms": 717,
+   "map_requests_started": 60,
+   "map_requests_canceled": 11,
+   "map_requests_completed": 49,
+   "map_mb_downloaded": 0.65,
+   "wasted_requests_for_years_not_viewed": 2,
+   "data_pushed_to_map": 36,
+   "setData_calls": 33,
+   "long_tasks": {
+    "count": 117,
+    "total_ms": 11147,
+    "max_ms": 203
+   },
+   "main_thread_busy_s": 14.9,
+   "wall_s": 14.87
+  },
+  "timeline_drag": {
+   "start_row": "coverage",
+   "pointer_moves": 80,
+   "drag_ms": 2917,
+   "year_changes": 1,
+   "preview_changes": 81,
+   "year_at_release": 1985,
+   "year_after_release": 1985,
+   "year_jumped_on_release": false,
+   "last_year_rendered": 1985,
+   "map_shows_final_year": true,
+   "settle_after_release_ms": 1285,
+   "map_requests_in_flight_at_release": 0,
+   "map_requests_started": 3,
+   "map_requests_canceled": 0,
+   "map_mb_downloaded": 0.15,
+   "data_pushed_to_map": 1,
+   "setData_calls": 14,
+   "frame_ms": {
+    "n": 194,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 383.3,
+    "mean": 21.1
+   },
+   "frames_over_50ms": 3,
+   "frames_over_100ms": 3,
+   "frames_total": 194,
+   "long_tasks": {
+    "count": 6,
+    "total_ms": 1216,
+    "max_ms": 318
+   },
+   "main_thread_busy_s": 2.66
+  },
+  "timeline_drag_from_dynasty_block": {
+   "start_row": "lane",
+   "pointer_moves": 80,
+   "drag_ms": 2836,
+   "year_changes": 1,
+   "preview_changes": 81,
+   "year_at_release": 1985,
+   "year_after_release": 1985,
+   "year_jumped_on_release": false,
+   "last_year_rendered": 1985,
+   "map_shows_final_year": true,
+   "settle_after_release_ms": 984,
+   "map_requests_in_flight_at_release": 0,
+   "map_requests_started": 3,
+   "map_requests_canceled": 0,
+   "map_mb_downloaded": 0.15,
+   "data_pushed_to_map": 1,
+   "setData_calls": 14,
+   "frame_ms": {
+    "n": 188,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 250,
+    "mean": 19.8
+   },
+   "frames_over_50ms": 3,
+   "frames_over_100ms": 3,
+   "frames_total": 188,
+   "long_tasks": {
+    "count": 7,
+    "total_ms": 1115,
+    "max_ms": 245
+   },
+   "main_thread_busy_s": 2.34
+  },
+  "playback": {
+   "speed_1": {
+    "target_tick_ms": 450,
+    "ticks_achieved": 33,
+    "ticks_expected": 33,
+    "tick_gap_ms": {
+     "n": 32,
+     "p50": 449.7,
+     "p95": 494.3,
+     "max": 576.3,
+     "mean": 456.4
+    },
+    "stalls_over_2x_target": 0,
+    "years_advanced": 32,
+    "map_requests": 33,
+    "map_requests_canceled": 0,
+    "map_mb": 0.24,
+    "setData_calls": 13,
+    "frame_ms": {
+     "n": 736,
+     "p50": 16.7,
+     "p95": 83.2,
+     "max": 100,
+     "mean": 20.4
+    },
+    "frames_over_100ms": 0,
+    "long_tasks": {
+     "count": 39,
+     "total_ms": 3272,
+     "max_ms": 110
+    },
+    "main_thread_busy_pct": 30,
+    "heap_before_mb": 16.07,
+    "heap_after_mb": 19.01,
+    "nodes_before": 3791,
+    "nodes_after": 3759,
+    "listeners_before": 517,
+    "listeners_after": 477
+   },
+   "speed_10": {
+    "target_tick_ms": 450,
+    "ticks_achieved": 32,
+    "ticks_expected": 33,
+    "tick_gap_ms": {
+     "n": 31,
+     "p50": 450,
+     "p95": 565.7,
+     "max": 589.5,
+     "mean": 472.9
+    },
+    "stalls_over_2x_target": 0,
+    "years_advanced": 310,
+    "map_requests": 96,
+    "map_requests_canceled": 0,
+    "map_mb": 1.19,
+    "setData_calls": 47,
+    "frame_ms": {
+     "n": 541,
+     "p50": 16.7,
+     "p95": 83.4,
+     "max": 133.3,
+     "mean": 27.7
+    },
+    "frames_over_100ms": 8,
+    "long_tasks": {
+     "count": 87,
+     "total_ms": 7215,
+     "max_ms": 117
+    },
+    "main_thread_busy_pct": 61,
+    "heap_before_mb": 16.1,
+    "heap_after_mb": 22.11,
+    "nodes_before": 3791,
+    "nodes_after": 3778,
+    "listeners_before": 517,
+    "listeners_after": 492
+   }
+  },
+  "cold_start": {
+   "runs": 5,
+   "cold": {
+    "fcp": {
+     "n": 5,
+     "p50": 304,
+     "p95": 373.6,
+     "max": 388,
+     "mean": 307.2
+    },
+    "lcp": {
+     "n": 5,
+     "p50": 304,
+     "p95": 373.6,
+     "max": 388,
+     "mean": 307.2
+    },
+    "load": {
+     "n": 5,
+     "p50": 134.1,
+     "p95": 145.9,
+     "max": 148,
+     "mean": 135.8
+    },
+    "first_data": {
+     "n": 5,
+     "p50": 752.2,
+     "p95": 857.3,
+     "max": 867.3,
+     "mean": 777.1
+    },
+    "first_map_idle": {
+     "n": 5,
+     "p50": 1379.9,
+     "p95": 1466.5,
+     "max": 1481.6,
+     "mean": 1389.3
+    },
+    "script_ms": {
+     "n": 5,
+     "p50": 430,
+     "p95": 454.2,
+     "max": 455,
+     "mean": 427.8
+    },
+    "transferred_total_kb": {
+     "n": 5,
+     "p50": 992,
+     "p95": 992,
+     "max": 992,
+     "mean": 992
+    },
+    "requests": {
+     "n": 5,
+     "p50": 20,
+     "p95": 20,
+     "max": 20,
+     "mean": 20
+    },
+    "api_requests": {
+     "n": 5,
+     "p50": 10,
+     "p95": 10,
+     "max": 10,
+     "mean": 10
+    },
+    "js_heap_mb": {
+     "n": 5,
+     "p50": 14.5,
+     "p95": 14.6,
+     "max": 14.6,
+     "mean": 14.5
+    },
+    "map_inits": {
+     "n": 5,
+     "p50": 1,
+     "p95": 1,
+     "max": 1,
+     "mean": 1
+    }
+   },
+   "warm_cache": {
+    "fcp": {
+     "n": 5,
+     "p50": 260,
+     "p95": 399.2,
+     "max": 412,
+     "mean": 297.6
+    },
+    "lcp": {
+     "n": 5,
+     "p50": 260,
+     "p95": 399.2,
+     "max": 412,
+     "mean": 297.6
+    },
+    "load": {
+     "n": 5,
+     "p50": 114.2,
+     "p95": 212.7,
+     "max": 221.4,
+     "mean": 141.7
+    },
+    "first_data": {
+     "n": 5,
+     "p50": 430.3,
+     "p95": 695.2,
+     "max": 700.6,
+     "mean": 523.9
+    },
+    "first_map_idle": {
+     "n": 5,
+     "p50": 1316.4,
+     "p95": 1907.6,
+     "max": 1913.5,
+     "mean": 1465.9
+    },
+    "script_ms": {
+     "n": 5,
+     "p50": 501,
+     "p95": 631.2,
+     "max": 654,
+     "mean": 494.8
+    },
+    "transferred_total_kb": {
+     "n": 5,
+     "p50": 1,
+     "p95": 1,
+     "max": 1,
+     "mean": 1
+    },
+    "requests": {
+     "n": 5,
+     "p50": 20,
+     "p95": 20,
+     "max": 20,
+     "mean": 20
+    },
+    "api_requests": {
+     "n": 5,
+     "p50": 10,
+     "p95": 10,
+     "max": 10,
+     "mean": 10
+    },
+    "js_heap_mb": {
+     "n": 5,
+     "p50": 14.5,
+     "p95": 14.5,
+     "max": 14.5,
+     "mean": 14.5
+    },
+    "map_inits": {
+     "n": 5,
+     "p50": 1,
+     "p95": 1,
+     "max": 1,
+     "mean": 1
+    }
+   },
+   "cold_transferred_kb_breakdown": {
+    "api": 482,
+    "js": 492,
+    "css": 17,
+    "other": 1
+   },
+   "raw": {
+    "cold": [
+     {
+      "fcp": 388,
+      "lcp": 388,
+      "dcl": 147.60000000009313,
+      "load": 148,
+      "first_data": 704,
+      "first_map_idle": 1379.8999999999069,
+      "script_ms": 455,
+      "layout_ms": 44,
+      "style_ms": 50,
+      "long_tasks": {
+       "count": 8,
+       "total_ms": 757,
+       "max_ms": 121
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 482,
+       "js": 492,
+       "css": 17,
+       "other": 1
+      },
+      "transferred_total_kb": 992,
+      "js_heap_mb": 14.54,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 268,
+      "lcp": 268,
+      "dcl": 134.10000000009313,
+      "load": 134.10000000009313,
+      "first_data": 867.2999999998137,
+      "first_map_idle": 1481.6000000000931,
+      "script_ms": 430,
+      "layout_ms": 18,
+      "style_ms": 21,
+      "long_tasks": {
+       "count": 14,
+       "total_ms": 1053,
+       "max_ms": 105
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 482,
+       "js": 492,
+       "css": 17,
+       "other": 1
+      },
+      "transferred_total_kb": 992,
+      "js_heap_mb": 14.56,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 316,
+      "lcp": 316,
+      "dcl": 125.89999999990687,
+      "load": 126.10000000009313,
+      "first_data": 744.6000000000931,
+      "first_map_idle": 1406.1000000000931,
+      "script_ms": 451,
+      "layout_ms": 25,
+      "style_ms": 23,
+      "long_tasks": {
+       "count": 10,
+       "total_ms": 809,
+       "max_ms": 114
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 482,
+       "js": 492,
+       "css": 17,
+       "other": 1
+      },
+      "transferred_total_kb": 992,
+      "js_heap_mb": 14.53,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 304,
+      "lcp": 304,
+      "dcl": 133.09999999962747,
+      "load": 133.5,
+      "first_data": 752.1999999997206,
+      "first_map_idle": 1335.3999999999069,
+      "script_ms": 421,
+      "layout_ms": 54,
+      "style_ms": 27,
+      "long_tasks": {
+       "count": 8,
+       "total_ms": 775,
+       "max_ms": 116
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 482,
+       "js": 492,
+       "css": 17,
+       "other": 1
+      },
+      "transferred_total_kb": 992,
+      "js_heap_mb": 14.52,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 260,
+      "lcp": 260,
+      "dcl": 137.10000000009313,
+      "load": 137.39999999990687,
+      "first_data": 817.5,
+      "first_map_idle": 1343.5,
+      "script_ms": 382,
+      "layout_ms": 30,
+      "style_ms": 18,
+      "long_tasks": {
+       "count": 9,
+       "total_ms": 820,
+       "max_ms": 114
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 482,
+       "js": 492,
+       "css": 17,
+       "other": 1
+      },
+      "transferred_total_kb": 992,
+      "js_heap_mb": 14.54,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     }
+    ],
+    "warm": [
+     {
+      "fcp": 236,
+      "lcp": 236,
+      "dcl": 96.60000000009313,
+      "load": 96.8000000002794,
+      "first_data": 401.60000000009313,
+      "first_map_idle": 1093.8000000002794,
+      "script_ms": 379,
+      "layout_ms": 17,
+      "style_ms": 21,
+      "long_tasks": {
+       "count": 8,
+       "total_ms": 643,
+       "max_ms": 140
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 0,
+       "js": 0,
+       "css": 0,
+       "other": 1
+      },
+      "transferred_total_kb": 1,
+      "js_heap_mb": 14.54,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 260,
+      "lcp": 260,
+      "dcl": 114,
+      "load": 114.1999999997206,
+      "first_data": 430.29999999981374,
+      "first_map_idle": 1121.7999999998137,
+      "script_ms": 400,
+      "layout_ms": 29,
+      "style_ms": 24,
+      "long_tasks": {
+       "count": 7,
+       "total_ms": 534,
+       "max_ms": 108
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 0,
+       "js": 0,
+       "css": 0,
+       "other": 1
+      },
+      "transferred_total_kb": 1,
+      "js_heap_mb": 14.53,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 232,
+      "lcp": 232,
+      "dcl": 97.5,
+      "load": 98,
+      "first_data": 413.3000000002794,
+      "first_map_idle": 1316.4000000003725,
+      "script_ms": 501,
+      "layout_ms": 40,
+      "style_ms": 33,
+      "long_tasks": {
+       "count": 9,
+       "total_ms": 1051,
+       "max_ms": 213
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 0,
+       "js": 0,
+       "css": 0,
+       "other": 1
+      },
+      "transferred_total_kb": 1,
+      "js_heap_mb": 14.5,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 348,
+      "lcp": 348,
+      "dcl": 177.79999999981374,
+      "load": 177.89999999990687,
+      "first_data": 700.6000000000931,
+      "first_map_idle": 1883.7999999998137,
+      "script_ms": 654,
+      "layout_ms": 31,
+      "style_ms": 20,
+      "long_tasks": {
+       "count": 14,
+       "total_ms": 1328,
+       "max_ms": 152
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 0,
+       "js": 0,
+       "css": 0,
+       "other": 1
+      },
+      "transferred_total_kb": 1,
+      "js_heap_mb": 14.49,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     },
+     {
+      "fcp": 412,
+      "lcp": 412,
+      "dcl": 221.1999999997206,
+      "load": 221.39999999990687,
+      "first_data": 673.5999999996275,
+      "first_map_idle": 1913.5,
+      "script_ms": 540,
+      "layout_ms": 25,
+      "style_ms": 27,
+      "long_tasks": {
+       "count": 13,
+       "total_ms": 1171,
+       "max_ms": 154
+      },
+      "requests": 20,
+      "api_requests": 10,
+      "api_canceled": 0,
+      "api_map_requests": 3,
+      "api_map_canceled": 0,
+      "transferred_kb": {
+       "api": 0,
+       "js": 0,
+       "css": 0,
+       "other": 1
+      },
+      "transferred_total_kb": 1,
+      "js_heap_mb": 14.5,
+      "nodes": 3911,
+      "js_listeners": 640,
+      "documents": 5,
+      "canvases": 1,
+      "map_inits": 1,
+      "console_errors": 0
+     }
+    ]
+   }
+  },
+  "pan_zoom": {
+   "political_618": {
+    "frames": 368,
+    "frame_ms": {
+     "n": 368,
+     "p50": 83.3,
+     "p95": 100,
+     "max": 116.8,
+     "mean": 70.9
+    },
+    "avg_fps": 14,
+    "frames_over_50ms": 319,
+    "main_thread_busy_pct": 98,
+    "note": "software WebGL (SwiftShader): absolute FPS is not representative of a GPU"
+   },
+   "modern_2026": {
+    "frames": 354,
+    "frame_ms": {
+     "n": 354,
+     "p50": 100,
+     "p95": 133.3,
+     "max": 166.7,
+     "mean": 97.6
+    },
+    "avg_fps": 10.2,
+    "frames_over_50ms": 334,
+    "main_thread_busy_pct": 100,
+    "note": "software WebGL (SwiftShader): absolute FPS is not representative of a GPU"
+   }
+  },
+  "route_switch_leak": {
+   "cycles": 10,
+   "samples": [
+    {
+     "cycle": 0,
+     "js_heap_mb": 14.49,
+     "nodes": 3911,
+     "js_listeners": 640,
+     "documents": 5,
+     "canvases": 1,
+     "map_inits": 1,
+     "map_removes": 0
+    },
+    {
+     "cycle": 5,
+     "js_heap_mb": 20.04,
+     "nodes": 3922,
+     "js_listeners": 653,
+     "documents": 5,
+     "canvases": 1,
+     "map_inits": 6,
+     "map_removes": 5
+    },
+    {
+     "cycle": 10,
+     "js_heap_mb": 20.88,
+     "nodes": 3922,
+     "js_listeners": 653,
+     "documents": 5,
+     "canvases": 1,
+     "map_inits": 11,
+     "map_removes": 10
+    }
+   ],
+   "heap_growth_mb_0_to_10": 6.39,
+   "node_growth_0_to_10": 11,
+   "listener_growth_0_to_10": 13,
+   "webgl_warnings": [
+    "[.WebGL-0x368c00352000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x368c00352000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x368c00352000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x368c00352000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ],
+   "note": "map_inits counts every maplibre Map constructed; the South China Sea inset is a second map instance on modern years"
+  },
+  "long_playback_memory": {
+   "speed": 50,
+   "seconds": 60,
+   "start_year": -700,
+   "end_year": 2026,
+   "heap_after_gc_before_mb": 14.76,
+   "heap_after_gc_after_mb": 29.03,
+   "growth_mb": 14.27,
+   "nodes_before": 3609,
+   "nodes_after": 5835,
+   "listeners_before": 303,
+   "listeners_after": 2566,
+   "samples": [
+    {
+     "t_s": 10,
+     "year": 301,
+     "heap_mb_unforced": 41.4
+    },
+    {
+     "t_s": 20,
+     "year": 1251,
+     "heap_mb_unforced": 42
+    },
+    {
+     "t_s": 30,
+     "year": 2026,
+     "heap_mb_unforced": 29.21
+    },
+    {
+     "t_s": 40,
+     "year": 2026,
+     "heap_mb_unforced": 29.04
+    },
+    {
+     "t_s": 50,
+     "year": 2026,
+     "heap_mb_unforced": 29.04
+    },
+    {
+     "t_s": 60,
+     "year": 2026,
+     "heap_mb_unforced": 29.04
+    }
+   ]
+  }
+ },
+ "console_errors": [],
+ "merged_from": [
+  "frontend_iib_bp.json (steps,snap,hold,drag,play)",
+  "frontend_iib_rest.json (cold,pan,mem; route superseded)",
+  "frontend_iib_route.json (route, after the perf.map retention fix)"
+ ]
+}

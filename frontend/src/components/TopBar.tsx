@@ -35,7 +35,9 @@ function Mark() {
 export default function TopBar({ onExport }: { onExport: () => void }) {
   const t = useT();
   const nav = useNavigate();
-  const year = useAtlas((s) => s.year);
+  const committed = useAtlas((s) => s.year);
+  const scrub = useAtlas((s) => s.scrubYear);
+  const year = scrub ?? committed; // while dragging the timeline the readout follows the pointer
   const lang = useAtlas((s) => s.lang);
   const setLang = useAtlas((s) => s.setLang);
   const mapMode = useAtlas((s) => s.mapMode);

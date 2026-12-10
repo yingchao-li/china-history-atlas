@@ -1,6 +1,6 @@
 import type { Map as MLMap } from "maplibre-gl";
 import { lazy, Suspense, useCallback, useRef, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import ExportDialog from "@/components/ExportDialog";
 import TopBar from "@/components/TopBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -18,13 +18,19 @@ export default function App() {
   const mapRef = useRef<MLMap | null>(null);
   const onMap = useCallback((m: MLMap | null) => (mapRef.current = m), []);
   useKeyboardShortcuts();
+  const atlasActive = useLocation().pathname === "/";
   return (
     <TooltipProvider>
       <div className="flex h-full min-w-[1100px] flex-col">
         <PerfProfiler id="TopBar"><TopBar onExport={() => setExportOpen(true)} /></PerfProfiler>
-        <Suspense fallback={<div className="p-6 text-ink-faint">加载中…</div>}>
+        {/* The Atlas page is never unmounted: switching to another page only hides it, so the map instance, its
+            sources and its camera are reused when the user comes back (the other pages own their own maps). */}
+        <div className={atlasActive ? "flex min-h-0 flex-1 flex-col" : "hidden"} aria-hidden={!atlasActive} data-testid="atlas-page" data-active={atlasActive}>
+          <PerfProfiler id="AtlasPage"><AtlasPage onMap={onMap} active={atlasActive} /></PerfProfiler>
+        </div>
+        <Suspense fallback={atlasActive ? null : <div className="p-6 text-ink-faint">加载中…</div>}>
           <Routes>
-            <Route path="/" element={<PerfProfiler id="AtlasPage"><AtlasPage onMap={onMap} /></PerfProfiler>} />
+            <Route path="/" element={null} />
             <Route path="/yellow-river" element={<YellowRiverPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/statistics" element={<StatisticsPage />} />

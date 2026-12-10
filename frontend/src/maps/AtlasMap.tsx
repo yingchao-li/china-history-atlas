@@ -1,7 +1,7 @@
 import maplibregl, { type GeoJSONSource, type Map as MLMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hashColor } from "@/lib/colors";
-import { perfCount, perfMark, perfSetData, perfState } from "@/lib/perf";
+import { perfCount, perfMark, perfSetData, perfSetDataSkipped, perfState } from "@/lib/perf";
 import { formatYear } from "@/lib/years";
 import { useBasemap, useReference } from "@/hooks/useAtlasData";
 import type { LayerId, LayerSetting, MapMode } from "@/stores/atlasStore";
@@ -158,7 +158,8 @@ export default function AtlasMap({
         fiPorts: new MarkerSet(map, 2),
       };
       setReady(true);
-      if (showControls) perfState.map = map;
+      // only the main Atlas map is exposed to the probes (a page-owned map would keep its whole DOM alive after unmount)
+      if (showControls && !testId) perfState.map = map;
       onMapReady?.(map);
     });
     let raf = 0;
@@ -177,17 +178,31 @@ export default function AtlasMap({
       markersRef.current?.fiTerritories.destroy();
       markersRef.current?.fiPorts.destroy();
       popupRef.current?.remove();
+      if (perfState.map === map) perfState.map = null;
       map.remove();
       perfCount("mapRemoves");
       mapRef.current = null;
+      applied.current.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setData = (id: SourceId, data: GeoJSON.FeatureCollection | null | undefined) => {
+  // What each source currently shows. Layers whose geometry is unchanged between two years (the layer cache hands
+  // out the very same `features` array for the same version) are not pushed again: setData re-tiles the whole layer.
+  const applied = useRef(new Map<string, unknown>());
+  /** Returns true when the source was actually updated. */
+  const setData = (id: SourceId, data: GeoJSON.FeatureCollection | null | undefined): boolean => {
     const src = mapRef.current?.getSource(id) as GeoJSONSource | undefined;
+    if (!src) return false;
+    const token = data?.features ?? data ?? EMPTY;
+    if (applied.current.get(id) === token) {
+      if (showControls) perfSetDataSkipped(id);
+      return false;
+    }
+    applied.current.set(id, token);
     if (showControls) perfSetData(id, data);
-    src?.setData(data ?? EMPTY);
+    src.setData(data ?? EMPTY);
+    return true;
   };
 
   // ------------------------------------------------------------------ static layers
@@ -204,36 +219,51 @@ export default function AtlasMap({
   }, [ready, reference.data]);
 
   // ------------------------------------------------------------------ per-year data
-  const territories = useMemo(() => withColors(payload?.territories as GeoJSON.FeatureCollection | null, "polity_name_zh"), [payload?.territories]);
-  const modernControl = useMemo(() => withColors(payload?.modern?.control as GeoJSON.FeatureCollection | undefined, "sovereign_en"), [payload?.modern?.control]);
+  // keyed on the features array, not on the payload layer object: the former keeps its identity across years
+  // for as long as the layer's version does, so colours are computed (and the map updated) only on real changes
+  const terrFeatures = payload?.territories?.features;
+  const territories = useMemo(() => withColors(payload?.territories as GeoJSON.FeatureCollection | null, "polity_name_zh"), [terrFeatures]); // eslint-disable-line react-hooks/exhaustive-deps
+  const controlFeatures = payload?.modern?.control?.features;
+  const modernControl = useMemo(() => withColors(payload?.modern?.control as GeoJSON.FeatureCollection | undefined, "sovereign_en"), [controlFeatures]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mouthList = payload?.yellow_river?.mouths;
+  const mouthsFC = useMemo<GeoJSON.FeatureCollection>(
+    () => ({
+      type: "FeatureCollection",
+      features: (mouthList ?? []).map((m) => ({ type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] }, properties: m })),
+    }),
+    [mouthList],
+  );
 
   useEffect(() => {
     if (!ready) return;
-    setData("territories", territories);
-    setData("regions", payload?.regions as GeoJSON.FeatureCollection | undefined);
-    setData("paleo-sea", payload?.coastlines as GeoJSON.FeatureCollection | undefined);
-    setData("lakes-hist", payload?.lakes as GeoJSON.FeatureCollection | undefined);
-    setData("rivers-hist", payload?.rivers as GeoJSON.FeatureCollection | undefined);
-    setData("yellow-river", payload?.yellow_river?.features as GeoJSON.FeatureCollection | undefined);
-    setData("yr-mouths", {
-      type: "FeatureCollection",
-      features: (payload?.yellow_river?.mouths ?? []).map((m) => ({
-        type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] }, properties: m,
-      })),
-    });
-    setData("walls", payload?.walls as GeoJSON.FeatureCollection | undefined);
-    setData("canals", payload?.canals as GeoJSON.FeatureCollection | undefined);
-    setData("routes", payload?.routes as GeoJSON.FeatureCollection | undefined);
-    setData("modern-claim", payload?.modern?.claim as GeoJSON.FeatureCollection | undefined);
-    setData("modern-control", modernControl);
-    setData("modern-disputed", payload?.modern?.disputed as GeoJSON.FeatureCollection | undefined);
-    setData("maritime", payload?.modern?.maritime_claim as GeoJSON.FeatureCollection | undefined);
+    let pushed = false;
+    const put = (id: SourceId, d: GeoJSON.FeatureCollection | null | undefined) => {
+      if (setData(id, d)) pushed = true;
+    };
+    put("territories", territories);
+    put("regions", payload?.regions as GeoJSON.FeatureCollection | undefined);
+    put("paleo-sea", payload?.coastlines as GeoJSON.FeatureCollection | undefined);
+    put("lakes-hist", payload?.lakes as GeoJSON.FeatureCollection | undefined);
+    put("rivers-hist", payload?.rivers as GeoJSON.FeatureCollection | undefined);
+    put("yellow-river", payload?.yellow_river?.features as GeoJSON.FeatureCollection | undefined);
+    put("yr-mouths", mouthsFC);
+    put("walls", payload?.walls as GeoJSON.FeatureCollection | undefined);
+    put("canals", payload?.canals as GeoJSON.FeatureCollection | undefined);
+    put("routes", payload?.routes as GeoJSON.FeatureCollection | undefined);
+    put("modern-claim", payload?.modern?.claim as GeoJSON.FeatureCollection | undefined);
+    put("modern-control", modernControl);
+    put("modern-disputed", payload?.modern?.disputed as GeoJSON.FeatureCollection | undefined);
+    put("maritime", payload?.modern?.maritime_claim as GeoJSON.FeatureCollection | undefined);
     if (showControls && payload) {
       const y = payload.year;
       perfMark("data-pushed", y);
-      mapRef.current?.once("idle", () => perfMark("map-idle", y));
+      // what the map shows right now, per layer (selectedYear lives in the store, displayedYear is the payload's)
+      perfState.displayed = { year: y, versions: payload.versions ?? null, territorySnapshotId: payload.territories?.resolution?.snapshot_id ?? null, regionsSnapshotId: (payload.regions as { resolution?: { snapshot_id?: string } } | undefined)?.resolution?.snapshot_id ?? null };
+      // when every layer was unchanged the map has nothing new to draw and never fires another "idle"
+      if (pushed) mapRef.current?.once("idle", () => perfMark("map-idle", y));
+      else requestAnimationFrame(() => perfMark("map-idle", y));
     }
-  }, [ready, payload, territories, modernControl]);
+  }, [ready, payload, territories, modernControl, mouthsFC]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -371,6 +401,14 @@ export default function AtlasMap({
   }, [ready, mode, populationDensity, territories]);
 
   // ------------------------------------------------------------------ DOM labels, cities, events
+  // Three independent effects, each keyed on the identity of its own geometry: a year step that only changes the
+  // polity layer no longer rebuilds the city and event markers (and vice versa).
+  const claimFeatures = payload?.modern?.claim?.features;
+  const lakeFeatures = payload?.lakes?.features;
+  const cityFeatures = payload?.cities?.features;
+  const eventFeatures = payload?.events?.features;
+  const payloadYear = payload?.year;
+
   useEffect(() => {
     const ms = markersRef.current;
     if (!ready || !ms) return;
@@ -386,7 +424,7 @@ export default function AtlasMap({
       const cls = rank === 0 ? "atlas-label atlas-label--main" : rank <= 2 ? "atlas-label atlas-label--major" : "atlas-label atlas-label--minor";
       labels.push({ id: p.id, lngLat: p.label!, className: cls, text: lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh, rank });
     });
-    for (const f of (payload?.modern?.claim?.features ?? []) as GeoJSON.Feature[]) {
+    for (const f of (claimFeatures ?? []) as GeoJSON.Feature[]) {
       const p = f.properties as Record<string, unknown>;
       const lab = p.label as [number, number] | undefined;
       if (!lab || !(p.is_prc_official || (p.area_km2 as number) > 300_000)) continue;
@@ -395,15 +433,19 @@ export default function AtlasMap({
         text: String(lang === "en" ? p.name_en : p.name_zh), rank: p.adm0_a3 === "CHN" ? 0 : 2,
       });
     }
-    for (const f of (payload?.lakes?.features ?? []) as GeoJSON.Feature[]) {
+    for (const f of (lakeFeatures ?? []) as GeoJSON.Feature[]) {
       const p = f.properties as Record<string, unknown>;
       const lab = p.label as [number, number] | undefined;
       if (lab) labels.push({ id: String(p.id), lngLat: lab, className: "atlas-label atlas-label--minor", text: String(p.name_zh), rank: 2 });
     }
     ms.labels.update(labels);
+  }, [ready, territories, claimFeatures, lakeFeatures, lang]);
 
+  useEffect(() => {
+    const ms = markersRef.current;
+    if (!ready || !ms) return;
     const cities: MarkerItem[] = [];
-    for (const f of (payload?.cities?.features ?? []) as GeoJSON.Feature<GeoJSON.Point>[]) {
+    for (const f of (cityFeatures ?? []) as GeoJSON.Feature<GeoJSON.Point>[]) {
       const p = f.properties as Record<string, unknown>;
       const cap = !!p.is_capital_now;
       const tier = (p.tier as number | undefined) ?? 3;
@@ -415,9 +457,13 @@ export default function AtlasMap({
       });
     }
     ms.cities.update(cities);
+  }, [ready, cityFeatures]);
 
+  useEffect(() => {
+    const ms = markersRef.current;
+    if (!ready || !ms) return;
     const evs: MarkerItem[] = [];
-    for (const f of (payload?.events?.features ?? []) as GeoJSON.Feature<GeoJSON.Point>[]) {
+    for (const f of (eventFeatures ?? []) as GeoJSON.Feature<GeoJSON.Point>[]) {
       if (!f.geometry) continue;
       const p = f.properties as Record<string, unknown>;
       const cites = ((p.citations as Record<string, string>[] | undefined) ?? []).map(
@@ -427,7 +473,7 @@ export default function AtlasMap({
       evs.push({
         id: String(p.id), lngLat: f.geometry.coordinates as [number, number],
         className: (river ? "atlas-event atlas-event--river" : "atlas-event") +
-          (payload && typeof p.event_year === "number" && p.event_year > payload.year ? " atlas-event--future" : ""),
+          (payloadYear !== undefined && typeof p.event_year === "number" && p.event_year > payloadYear ? " atlas-event--future" : ""),
         rank: 0,
         title: String(p.name_zh),
         popup: () =>
@@ -441,7 +487,7 @@ export default function AtlasMap({
       });
     }
     ms.events.update(evs);
-  }, [ready, territories, payload?.cities, payload?.events, payload?.lakes, payload?.modern?.claim, lang]);
+  }, [ready, eventFeatures, payloadYear]);
 
   return (
     <div className={className ?? "relative h-full w-full"} data-testid={testId ?? "atlas-map"}>

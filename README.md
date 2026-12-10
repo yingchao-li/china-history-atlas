@@ -183,9 +183,9 @@ docs/            架构说明、验证报告
 ## 测试
 
 ```bash
-make test-backend      # 114 项 pytest
-make test-frontend     # tsc 类型检查 + 26 项 vitest
-make e2e               # 10 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+make test-backend      # 133 项 pytest
+make test-frontend     # tsc 类型检查 + 53 项 vitest
+make e2e               # 13 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
 ```
 
 更新 README 截图（需安装 `cwebp`，并先在 `:8000` 启动生产构建）：

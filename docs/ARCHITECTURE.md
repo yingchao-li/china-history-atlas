@@ -57,12 +57,36 @@ API: see http://localhost:8000/docs. Main endpoints: `/api/years`, `/api/map/{ye
 `/api/walls/{year}`, `/api/events/{year}`, `/api/statistics/{year}`, `/api/statistics/series`, `/api/population`,
 `/api/modern/{year}`, `/api/sources`, `/api/coverage`, `/api/search`, `/api/basemap`, `/api/reference`,
 `/api/foreign-influence` (late-Qing spheres of influence, leased territories and treaty ports; one static payload for all years, filtered client-side, or `?year=`),
-`POST /api/compare`, `POST /api/export`. Map endpoints accept `bbox`, `zoom`, `source`.
+`POST /api/compare`, `POST /api/export`. Map endpoints accept `bbox`, `zoom`, `source`; `/api/map/{year}` also `have` (layer versions the client already holds).
 
 ## Frontend
 * **State**: Zustand (`stores/atlasStore.ts`, persisted): year, playback, source, map mode, modern view, layer settings and order, selection.
-* **Data**: TanStack Query; per-year payload keeps the previous map on screen while loading and prefetches neighbouring years in the playback direction. Playback is frame-locked (advances only when the year's data has arrived).
-* **Map**: MapLibre with an offline style (no tile server, no glyph server). Polygons/lines are GeoJSON sources; control types use opacity, dash and canvas-generated hatch patterns; labels, cities and events are DOM markers with zoom-dependent density. Optional 3D terrain from local Terrarium tiles.
+* **Data**: TanStack Query. The per-year payload keeps the previous map on screen while loading; geometry is cached **per layer and by content version** (below), so a year step downloads only the layers that changed. Playback is frame-locked (advances only when the year's data has arrived).
+* **Map**: MapLibre with an offline style (no tile server, no glyph server). Polygons/lines are GeoJSON sources; control types use opacity, dash and canvas-generated hatch patterns; labels, cities and events are DOM markers with zoom-dependent density. Optional 3D terrain from local Terrarium tiles. The Atlas map is created once and kept alive for the whole session (see *Map lifecycle*).
+
+## Map data flow (Phase II-B)
+
+```
+ store.year ──(throttle + backpressure)──► loadYear ──► loadMap(year, have=…) ──► /api/map/{year}
+ store.scrubYear (timeline drag preview: text + cursor only, no request)            │  every layer: version = hash(content)
+                                                                                    │  layers listed in `have` come back without geometry
+ LayerCache  (one LRU per layer, keyed by version)  ◄── absorb(): restore unchanged layers, re-point identical
+        │                                                  versions at the cached array (stable identity)
+        ▼
+ payload.<layer>.features  — the *same array object* for as long as that layer's version is unchanged
+        ▼
+ AtlasMap.setData(id, fc): skipped when the array identity equals what the source already shows;
+ label / city / event marker effects are keyed on the same identities, so they rebuild only on real changes.
+```
+
+* **Versions** (`backend/atlas/services/layer_versions.py`): a 12-hex content hash per feature layer (and `modern.claim|control|disputed|maritime_claim`; the Yellow River hashes `features` + `mouths`). Equal version ⇔ identical geometry and properties; it does not depend on year, source, bbox or zoom. The client sends `?have=layer:version,…` (≤ 96 entries); matching layers are returned with `unchanged: true` and without `features`. Per-year metadata (`year`, `resolution` — which carries the layer's `snapshot_id` —, notes, Yellow River period/events) is always sent. Malformed `have` is ignored. This is *not* a year→snapshot index: each year still costs one small request.
+* **Why content versions rather than snapshot ids**: the data comes from several sources with different cut points, and a layer can be identical across two snapshots (or differ inside one when the Yellow River period changes). Content hashes need no knowledge of source boundaries and cannot go stale; the snapshot id stays in `resolution` for display and citation. `selectedYear` = `store.year` (what the user chose), `scrubYear` = the preview under the pointer while dragging, `displayedYear` = `payload.year`; `window.__atlasPerf.displayed` (with `?perf=1`) shows the year and per-layer versions currently on the map.
+* **Cache sizes** (`frontend/src/lib/layerCache.ts`): territories/regions 10 versions (6 advertised), cities 14, Yellow River 16, others 6; `useMapData` keeps the 48 most recent parsed year payloads (they share geometry with the cache) for 2 minutes, so memory is bounded by recently viewed *distinct* versions, not by years visited.
+* **Request scheduling** (`frontend/src/lib/prefetcher.ts`, `hooks/useAtlasData.ts`): foreground requests are latest-wins and throttled — at most one request per `clamp(0.8 × recent load time, 50, 250 ms)` and never a second one while the first is in flight (a held arrow key sends the newest year when the previous load returns; after 2.5 s a hung request stops blocking). Timeline dragging only moves the preview; the year is committed after the pointer rests ≥ 140 ms or is released (`lib/scrub.ts`). Prefetch is idle-time only (80 ms after the map is ready, never while scrubbing), 1–2 years in the direction of travel, ≤ 2 concurrent, and every prefetch is aborted as soon as a foreground request starts (unless the foreground just joined it). Geometry is never interpolated between years.
+
+## Map lifecycle
+
+`App` renders `AtlasPage` permanently and only hides it (`display:none`) while another page is shown, so the MapLibre instance, its sources, layers and camera survive route changes; on return `map.resize()` runs once. While hidden the page loads nothing, runs no playback and exposes no canvas to the export dialog (`active` prop). The Yellow River and Comparison pages create their own map instances (their cameras and layer sets differ) and destroy them when left. ECharts is loaded on first use (`charts/EChart.tsx` → `EChartImpl.tsx`). Hashed `/assets/*` are served `immutable`, `index.html` as `no-cache`.
 * **Pages**: Atlas, Yellow River Explorer, Comparison (side-by-side/swipe/overlay with camera sync), Statistics (ECharts), Data sources.
 
 ## Foreign spheres of influence (separate layer)

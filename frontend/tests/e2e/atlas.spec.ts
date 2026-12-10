@@ -106,3 +106,75 @@ test("scenario 9b – the foreign layer follows the calendar: none before 1842 o
   await expect(popup).toContainText("胶州湾（租借）");
   await expect(popup).toContainText("当年由日本管治");
 });
+
+test("scenario 10 – dragging the timeline from a dynasty block keeps the released year (no jump back to the block start)", async ({ page }) => {
+  await page.goto("/");
+  await goYear(page, "1985");
+  const svg = page.getByRole("slider", { name: "年份时间轴" });
+  const box = (await svg.boundingBox())!;
+  // the cursor is drawn at the current year; press 24 px to its right, on a block of the period lane
+  const cursorX = await page.evaluate(() => {
+    const line = document.querySelector('[data-testid="timeline"] svg line[stroke="#b23a2f"]') as SVGLineElement;
+    return line.getBoundingClientRect().x;
+  });
+  const y = box.y + 18 + 7;
+  const startX = cursorX - 24;
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(startX - i * 6, y); // drag left, always over blocks
+  await expect(page.getByTestId("scrub-chip")).toBeVisible();
+  const previewed = await page.getByTestId("current-year").textContent();
+  await page.mouse.up();
+  await expect(page.getByTestId("scrub-chip")).toHaveCount(0);
+  await page.waitForTimeout(600); // a stale click handler would fire on the block right after release
+  const after = await page.getByTestId("current-year").textContent();
+  expect(after).toBe(previewed);
+  expect(after).not.toContain("前770");
+  expect(after).not.toContain("1985年");
+});
+
+test("scenario 10b – a plain click on a dynasty block still jumps to the start of that period", async ({ page }) => {
+  await page.goto("/");
+  await goYear(page, "1985");
+  const block = page.locator('[data-testid="timeline"] [data-jump-year]').filter({ has: page.locator("title", { hasText: /^唐（/ }) }).first();
+  const start = Number(await block.getAttribute("data-jump-year"));
+  const b = (await block.locator("rect").first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.getByTestId("current-year")).toContainText(start < 0 ? `前${-start}年` : `${start}年`);
+});
+
+type PerfWin = { __atlasPerf: { map: { getCenter: () => { lng: number; lat: number }; getZoom: () => number; jumpTo: (o: unknown) => void }; mapInits: number; mapRemoves: number; marks: { name: string; detail?: unknown }[] } };
+
+test("scenario 11 – the Atlas map instance and camera survive a visit to another page, and show the year chosen meanwhile", async ({ page }) => {
+  await page.goto("/?perf=1");
+  await goYear(page, "1280");
+  await page.waitForFunction(() => (window as unknown as PerfWin).__atlasPerf.map && (window as unknown as PerfWin).__atlasPerf.marks.some((m) => m.name === "map-idle"));
+  await page.evaluate(() => (window as unknown as PerfWin).__atlasPerf.map.jumpTo({ center: [101.5, 30.2], zoom: 5.1 }));
+  const state = () =>
+    page.evaluate(() => {
+      const p = (window as unknown as PerfWin).__atlasPerf;
+      return { lng: p.map.getCenter().lng, lat: p.map.getCenter().lat, zoom: p.map.getZoom(), inits: p.mapInits, removes: p.mapRemoves };
+    });
+  const before = await state();
+
+  await page.locator('nav a[href="/statistics"]').click();
+  await expect(page.getByTestId("atlas-page")).toHaveAttribute("data-active", "false");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight"); // the arrow keys work on every page
+  await expect(page.getByTestId("current-year")).toContainText("1285年");
+  await page.locator('nav a[href="/"]').click();
+  await expect(page.getByTestId("atlas-page")).toHaveAttribute("data-active", "true");
+  await expect(page.getByTestId("current-year")).toContainText("1285年");
+  await page.waitForFunction(() => (window as unknown as PerfWin).__atlasPerf.marks.some((m) => m.name === "map-idle" && m.detail === 1285));
+
+  const after = await state();
+  expect(after.inits).toBe(before.inits);
+  expect(after.removes).toBe(before.removes);
+  expect(after.lng).toBeCloseTo(before.lng, 3);
+  expect(after.lat).toBeCloseTo(before.lat, 3);
+  expect(after.zoom).toBeCloseTo(before.zoom, 3);
+  // the canvas is laid out again after being hidden
+  const box = (await page.getByTestId("atlas-map").first().boundingBox())!;
+  const canvas = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+  expect(Math.abs(canvas.width - box.width)).toBeLessThan(2);
+  expect(box.width).toBeGreaterThan(400);
+});

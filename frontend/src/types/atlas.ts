@@ -130,6 +130,8 @@ export interface ModernMap {
 
 export interface MapPayload {
   year: number;
+  /** content version of every feature layer (`modern.claim` for nested ones); see lib/layerCache.ts */
+  versions?: Record<string, string>;
   territories: FC<TerritoryProps> | null;
   modern?: ModernMap;
   regions?: FC;

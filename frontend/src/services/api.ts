@@ -40,9 +40,11 @@ export const api = {
   basemap: () => get<{ land: FC; physical_regions: FC }>("/api/basemap?zoom=4"),
   reference: () => get<{ rivers: FC; lakes: FC; coastline: FC }>("/api/reference?zoom=5"),
   eventTimeline: () => get<{ events: TimelineEvent[] }>("/api/event-timeline"),
-  map: (year: number, source: string, modernView: string, signal?: AbortSignal) =>
+  /** `have`: `layer:version,…` the client already holds — the server then leaves those layers' geometry out. */
+  map: (year: number, source: string, modernView: string, signal?: AbortSignal, have?: string) =>
     get<MapPayload>(
-      `/api/map/${year}?source=${source}&zoom=5&modern_view=${modernView}&layers=territories,regions,rivers,yellow_river,lakes,paleo_sea,walls,canals,routes,cities,events`,
+      `/api/map/${year}?source=${source}&zoom=5&modern_view=${modernView}&layers=territories,regions,rivers,yellow_river,lakes,paleo_sea,walls,canals,routes,cities,events` +
+        (have ? `&have=${have}` : ""),
       signal,
     ),
   territories: (year: number, source: string) => get<FC & { resolution: Resolution }>(`/api/territories/${year}?source=${source}&zoom=5`),

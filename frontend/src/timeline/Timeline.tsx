@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PERIOD_PIGMENTS } from "@/lib/colors";
 import { addYears, formatYear, fromAstro, MAX_YEAR, MIN_YEAR, toAstro } from "@/lib/years";
 import { useCoverage, useEventTimeline, useYears } from "@/hooks/useAtlasData";
+import { createScrubber } from "@/lib/scrub";
 import { useAtlas } from "@/stores/atlasStore";
 import type { Period } from "@/types/atlas";
 
@@ -17,8 +18,9 @@ interface Props {
 }
 
 export default function Timeline({ highlight }: Props) {
-  const year = useAtlas((s) => s.year);
-  const setYear = useAtlas((s) => s.setYear);
+  const committed = useAtlas((s) => s.year);
+  const scrub = useAtlas((s) => s.scrubYear);
+  const year = scrub ?? committed;
   const source = useAtlas((s) => s.source);
   const years = useYears();
   const coverage = useCoverage();
@@ -26,7 +28,11 @@ export default function Timeline({ highlight }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(1000);
   const [range, setRange] = useState<[number, number]>([MIN_YEAR, MAX_YEAR]);
-  const dragging = useRef(false);
+  const scrubber = useMemo(
+    () => createScrubber({ onPreview: (y) => useAtlas.getState().setScrubYear(y), onCommit: (y) => useAtlas.getState().setYear(y) }),
+    [],
+  );
+  useEffect(() => () => scrubber.cancel(), [scrubber]);
 
   useEffect(() => {
     const el = ref.current;
@@ -68,10 +74,7 @@ export default function Timeline({ highlight }: Props) {
     return out;
   }, [a0, a1, range]);
 
-  const onPointer = (e: React.PointerEvent<SVGSVGElement>) => {
-    const rect = ref.current!.getBoundingClientRect();
-    setYear(yearAt(e.clientX - rect.left));
-  };
+  const pointerYear = (e: React.PointerEvent<SVGSVGElement>) => yearAt(e.clientX - ref.current!.getBoundingClientRect().left);
 
   const onWheel = (e: React.WheelEvent<SVGSVGElement>) => {
     const rect = ref.current!.getBoundingClientRect();
@@ -94,6 +97,7 @@ export default function Timeline({ highlight }: Props) {
 
   const periodFill = (p: Period, i: number) => PERIOD_PIGMENTS[(p.lane * 3 + i) % PERIOD_PIGMENTS.length];
   const cx = x(year);
+  const scrubPeriods = scrub === null ? "" : periods.filter((p) => p.start <= scrub && scrub <= p.end).sort((a, b) => a.lane - b.lane).slice(0, 2).map((p) => p.name_zh).join("、");
   const yrEvents = (events.data?.events ?? []).filter((e) => e.category === "yellow_river");
   const otherEvents = (events.data?.events ?? []).filter((e) => e.category !== "yellow_river");
 
@@ -107,6 +111,16 @@ export default function Timeline({ highlight }: Props) {
           当前±150年
         </button>
       </div>
+      {scrub !== null && (
+        <div
+          className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-ink px-2 py-0.5 text-[11.5px] text-white shadow"
+          style={{ left: Math.max(40, Math.min(width - 40, cx)), top: -26 }}
+          data-testid="scrub-chip"
+        >
+          {formatYear(scrub)}
+          {scrubPeriods && `　${scrubPeriods}`}
+        </div>
+      )}
       <svg
         ref={ref}
         width="100%"
@@ -120,12 +134,16 @@ export default function Timeline({ highlight }: Props) {
         tabIndex={0}
         className="block cursor-ew-resize touch-none"
         onPointerDown={(e) => {
-          dragging.current = true;
-          (e.target as Element).setPointerCapture?.(e.pointerId);
-          onPointer(e);
+          if (e.button !== 0) return;
+          // capture on the svg, not on the block under the pointer: a captured block would receive the
+          // click that follows a drag and jump the year to its own start
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          const hit = (e.target as Element).closest?.("[data-jump-year]");
+          scrubber.down(e.clientX, pointerYear(e), hit ? Number(hit.getAttribute("data-jump-year")) : null);
         }}
-        onPointerMove={(e) => dragging.current && onPointer(e)}
-        onPointerUp={() => (dragging.current = false)}
+        onPointerMove={(e) => scrubber.move(e.clientX, pointerYear(e))}
+        onPointerUp={() => scrubber.up()}
+        onPointerCancel={() => scrubber.cancel()}
         onWheel={onWheel}
       >
         {/* axis */}
@@ -151,7 +169,7 @@ export default function Timeline({ highlight }: Props) {
           const yTop = lanesTop + p.lane * LANE_H;
           const active = p.start <= year && year <= p.end;
           return (
-            <g key={p.key} onClick={(e) => { e.stopPropagation(); setYear(p.start); }} className="cursor-pointer">
+            <g key={p.key} data-jump-year={p.start} className="cursor-pointer">
               <title>{`${p.name_zh}（${formatYear(p.start)}—${formatYear(p.end)}）${p.note_zh ? "：" + p.note_zh : ""}`}</title>
               <rect x={x0} y={yTop + 1} width={w} height={LANE_H - 2} fill={periodFill(p, i)} opacity={active ? 0.95 : 0.55} stroke={active ? "#1e2a2f" : "none"} strokeWidth={0.8} />
               {w > p.name_zh.length * 11 + 4 && (
@@ -173,7 +191,7 @@ export default function Timeline({ highlight }: Props) {
           <line key={e.id} x1={x(e.year)} x2={x(e.year)} y1={eventsTop + 9} y2={eventsTop + 15} stroke="#b8862f" strokeOpacity={0.55} />
         ))}
         {yrEvents.map((e) => (
-          <g key={e.id} onClick={(ev) => { ev.stopPropagation(); setYear(e.year); }} className="cursor-pointer">
+          <g key={e.id} data-jump-year={e.year} className="cursor-pointer">
             <title>{`黄河：${e.name_zh}（${formatYear(e.year)}）`}</title>
             {e.course_change ? (
               <path d={`M${x(e.year) - 4},${eventsTop + 1} L${x(e.year) + 4},${eventsTop + 1} L${x(e.year)},${eventsTop + 8} Z`} fill="#1f5fbf" />

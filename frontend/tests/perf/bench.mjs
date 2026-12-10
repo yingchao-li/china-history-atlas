@@ -372,7 +372,8 @@ async function dragOnce(browser, row) {
     await sleep(15);
   }
   const dragMs = Date.now() - t0;
-  const yearAtRelease = await h.page.evaluate(() => window.__atlasPerf.store.getState().year);
+  // the year the user sees under the pointer: the scrub preview while dragging, else the committed year
+  const yearAtRelease = await h.page.evaluate(() => { const st = window.__atlasPerf.store.getState(); return st.scrubYear ?? st.year; });
   const reqsAtRelease = [...h.net.reqs.values()].slice(before).filter((r) => /\/api\/map\//.test(r.url) && !r.done).length;
   const tUp = Date.now();
   await h.page.mouse.up();
@@ -389,7 +390,7 @@ async function dragOnce(browser, row) {
   errorsAll.push(...h.logs.errors.map((e) => `[drag:${row}] ${e}`));
   await h.page.close();
   return {
-    start_row: row, pointer_moves: N, drag_ms: dragMs, year_changes: p.marks.filter((m) => m.n === "year-set").length,
+    start_row: row, pointer_moves: N, drag_ms: dragMs, year_changes: p.marks.filter((m) => m.n === "year-set").length, preview_changes: p.marks.filter((m) => m.n === "scrub-set").length,
     year_at_release: yearAtRelease, year_after_release: finalYear, year_jumped_on_release: finalYear !== yearAtRelease,
     last_year_rendered: lastPushed, map_shows_final_year: lastPushed === finalYear,
     settle_after_release_ms: settleMs, map_requests_in_flight_at_release: reqsAtRelease,

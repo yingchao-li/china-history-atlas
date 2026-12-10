@@ -44,12 +44,15 @@ export class MarkerSet {
     for (const item of items) {
       const existing = this.markers.get(item.id);
       if (existing) {
-        existing.m.setLngLat(item.lngLat);
-        if (item.offset) existing.m.setOffset(item.offset);
+        // touch the DOM only for what actually changed: most markers are identical from one year to the next
+        const prev = existing.item;
         const el = existing.m.getElement();
-        el.className = item.className;
-        el.style.color = item.color ?? "";
-        if (item.text !== undefined) this.setText(el, item);
+        if (prev.lngLat[0] !== item.lngLat[0] || prev.lngLat[1] !== item.lngLat[1]) existing.m.setLngLat(item.lngLat);
+        if (item.offset && (prev.offset?.[0] !== item.offset[0] || prev.offset?.[1] !== item.offset[1])) existing.m.setOffset(item.offset);
+        if (prev.className !== item.className) el.className = item.className;
+        if ((prev.color ?? "") !== (item.color ?? "")) el.style.color = item.color ?? "";
+        if (item.text !== undefined && prev.text !== item.text) this.setText(el, item);
+        if (item.title !== prev.title) el.title = item.title ?? "";
         existing.item = item;
         continue;
       }

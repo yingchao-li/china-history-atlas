@@ -72,6 +72,23 @@ export function perfSetData(source: string, data: unknown) {
   if (f && f.length) perfState.setDataFeatures += f.length;
 }
 
+/** Per-layer cache accounting for /api/map: layers served from the cache vs downloaded, and evicted-while-in-flight refetches. */
+export function perfLayerLoad(reused: number, fetched: number, refetches: number) {
+  if (!perfEnabled) return;
+  const s = perfState as unknown as Record<string, number>;
+  s.layersReused = (s.layersReused ?? 0) + reused;
+  s.layersFetched = (s.layersFetched ?? 0) + fetched;
+  s.layerRefetches = (s.layerRefetches ?? 0) + refetches;
+}
+
+/** Number of `setData` calls skipped because the layer's geometry object had not changed. */
+export function perfSetDataSkipped(source: string) {
+  if (!perfEnabled) return;
+  const s = perfState as unknown as { setDataSkipped?: Record<string, number> };
+  const m = (s.setDataSkipped ??= {});
+  m[source] = (m[source] ?? 0) + 1;
+}
+
 /** `<PerfProfiler id="x">…</PerfProfiler>` — counts commits per component when perf is on. */
 export function PerfProfiler({ id, children }: { id: string; children: ReactNode }) {
   if (!perfEnabled) return children as never;

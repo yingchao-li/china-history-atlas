@@ -18,6 +18,7 @@ from ..config import ROOT, settings
 from ..export.exporter import ExportRequest, export
 from ..hydrology import yellow_river
 from ..services import atlas_service as svc
+from ..services import layer_versions
 from ..services.store import AtlasStore, get_store
 from ..temporal.calendar import InvalidYearError, validate_year
 
@@ -43,6 +44,9 @@ async def timing(request: Request, call_next):
     resp.headers["X-Response-Time-ms"] = f"{ms:.1f}"
     if request.url.path.startswith("/api/") and request.method == "GET" and resp.status_code == 200:
         resp.headers.setdefault("Cache-Control", "public, max-age=3600")
+    elif request.url.path.startswith("/assets/") and request.method == "GET" and resp.status_code == 200:
+        # Vite names every built asset after its content hash, so a given URL never changes
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     if ms > 1500:
         log.warning("slow request %s %.0f ms", request.url.path, ms)
     return resp
@@ -119,8 +123,12 @@ def search(q: str = Query(..., min_length=1), store: AtlasStore = Depends(store_
 def map_year(year: int = Depends(year_dep), source: str = SourceQ, bbox: str | None = BBoxQ, zoom: float | None = ZoomQ,
              layers: str = Query("territories,rivers,yellow_river,lakes,paleo_sea,walls,canals,cities,events"),
              modern_view: Literal["official", "control", "research"] = "official",
+             have: str | None = Query(None, max_length=2400, description="layer:version pairs the client already holds"),
              store: AtlasStore = Depends(store_dep)):
-    """All layers for one year in a single response (used by the React client)."""
+    """All layers for one year in a single response (used by the React client).
+
+    Every feature layer carries a content ``version``; layers whose version is listed in ``have`` come back
+    without ``features`` and with ``unchanged: true`` (see ``services/layer_versions.py``)."""
     bb = parse_bbox(bbox)
     want = set(layers.split(","))
     out: dict = {"year": year}
@@ -150,7 +158,7 @@ def map_year(year: int = Depends(year_dep), source: str = SourceQ, bbox: str | N
         out["cities"] = svc.cities(store, year, bb)
     if "events" in want:
         out["events"] = svc.events(store, year)
-    return out
+    return layer_versions.annotate(out, layer_versions.parse_have(have))
 
 
 @app.get("/api/basemap", tags=["map"])
@@ -374,4 +382,5 @@ if DIST.exists():
         f = DIST / path
         if path and f.is_file():
             return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+        # the entry page points at the current hashed assets, so it must be revalidated on every visit
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
