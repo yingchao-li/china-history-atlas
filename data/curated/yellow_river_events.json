@@ -1,0 +1,284 @@
+{
+  "meta": {
+    "title": "黄河决口、改道、治理与入海口迁移事件表（人工整理）",
+    "method": "Each record is transcribed from the cited primary/secondary sources. Locations are approximate: the point is the modern county seat (or town) nearest to the recorded breach site, NOT a surveyed breach position.",
+    "location_precision_note": "county_seat_proxy ≈ ±10–30 km; town_proxy ≈ ±5 km",
+    "course_change_note": "course_change=true marks events that the cited literature treats as a change of the main channel; geometry for the new channel is only shown where a digitised course exists (see yellow_river_periods.json).",
+    "compiled": "2026-12-10"
+  },
+  "events": [
+    {
+      "id": "yr-602bce", "year": -602, "date": null, "era_zh": "周定王五年",
+      "type": "course_change", "course_change": true,
+      "name_zh": "宿胥口河徙（周定王五年河徙）", "name_en": "Suxukou shift (602 BCE)",
+      "place_zh": "宿胥口（今河南浚县西南）", "lon": 114.55, "lat": 35.676, "location_precision": "county_seat_proxy",
+      "description_zh": "黄河离开《禹贡》所载禹河故道，东行经滑县、濮阳一带，东北流经今山东、河北，至章武（今沧州东北）入渤海。通常被视为有记载的第一次大改道。",
+      "description_en": "The river left the Yu course described in the Yugong and flowed east past Hua and Puyang, then north-east to the sea near Zhangwu (NE of modern Cangzhou).",
+      "citations": [
+        {"work": "《汉书·沟洫志》引《周谱》“定王五年河徙”", "kind": "primary"},
+        {"work": "胡渭《禹贡锥指》卷13", "kind": "primary", "url": "https://zh.wikisource.org/wiki/禹貢錐指_(四庫全書本)/卷13下"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium",
+      "notes": "The date is the traditional one; the exact route of the Yu course and of the 602 BCE course are reconstructions."
+    },
+    {
+      "id": "yr-168bce", "year": -168, "era_zh": "汉文帝十二年", "type": "breach", "course_change": false,
+      "name_zh": "酸枣决口", "name_en": "Suanzao breach",
+      "place_zh": "酸枣（今河南延津）", "lon": 114.205, "lat": 35.141, "location_precision": "county_seat_proxy",
+      "description_zh": "河决酸枣，东溃金堤，是汉代最早记载的决口；未形成长期改道。",
+      "description_en": "Breach at Suanzao flooding east through the Jin dike; earliest Han-dynasty breach on record, no lasting course change.",
+      "citations": [
+        {"work": "《史记·河渠书》", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-11", "year": 11, "era_zh": "新莽始建国三年", "type": "course_change", "course_change": true,
+      "name_zh": "河决魏郡", "name_en": "Breach in Wei Commandery (11 CE)",
+      "place_zh": "魏郡（今河北大名一带）", "lon": 115.148, "lat": 36.285, "location_precision": "county_seat_proxy",
+      "description_zh": "河决魏郡，泛清河以东数郡，经平原、济南至千乘入海；此后近六十年无稳定河槽，至王景治河方定。",
+      "description_en": "Breach in Wei Commandery; the river flooded several commanderies east of Qinghe and reached the sea near Qiancheng; no stable channel until Wang Jing's works.",
+      "citations": [
+        {"work": "《汉书·王莽传》", "kind": "primary"},
+        {"work": "邹逸麟《黄淮海平原历史地理》(1997)", "kind": "secondary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-70", "year": 70, "era_zh": "东汉永平十三年", "type": "engineering", "course_change": true,
+      "name_zh": "王景治河", "name_en": "Wang Jing's river regulation",
+      "place_zh": "自荥阳至千乘海口", "lon": 113.383, "lat": 34.787, "location_precision": "county_seat_proxy",
+      "description_zh": "永平十二年（69）兴工，十三年（70）渠成。新河道自濮阳附近别出，经今聊城、禹城，于利津一带入海，行用数百年。",
+      "description_en": "Works began in 69 and were completed in 70; the regulated course branched near Puyang, passed Liaocheng and Yucheng and reached the sea near Lijin, lasting several centuries.",
+      "citations": [
+        {"work": "《后汉书·王景传》", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium",
+      "notes": "Point placed at Xingyang where the works began; it does not mark a breach."
+    },
+    {
+      "id": "yr-1034", "year": 1034, "era_zh": "北宋景祐元年", "type": "course_change", "course_change": true,
+      "name_zh": "横陇埽决口", "name_en": "Henglong breach",
+      "place_zh": "澶州横陇埽（今河南濮阳东）", "lon": 115.029, "lat": 35.762, "location_precision": "county_seat_proxy",
+      "description_zh": "河决横陇埽，形成横陇河，下分赤河、金河、游河等东北入海；行水约十四年后淤废。",
+      "description_en": "Breach at Henglong forming the Henglong River, which split into several channels to the north-east; silted up after about fourteen years.",
+      "citations": [
+        {"work": "《续资治通鉴长编》", "kind": "primary"},
+        {"work": "《宋史·河渠志一》", "kind": "primary"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1048", "year": 1048, "era_zh": "北宋庆历八年", "type": "course_change", "course_change": true,
+      "name_zh": "商胡埽决口（北流形成）", "name_en": "Shanghu breach (Northern Flow)",
+      "place_zh": "澶州商胡埽（今河南濮阳东北昌湖集）", "lon": 115.029, "lat": 35.762, "location_precision": "county_seat_proxy",
+      "description_zh": "河决商胡埽，北流经大名、聊城西，至青县一带合御河，于今天津附近入海，称“北流”。",
+      "description_en": "Breach at Shanghu; the Northern Flow passed Daming and west of Liaocheng, joined the Yu River near Qing County and reached the sea near modern Tianjin.",
+      "citations": [
+        {"work": "《续资治通鉴长编》卷164", "kind": "primary"},
+        {"work": "《宋史·河渠志》", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1056", "year": 1056, "era_zh": "北宋嘉祐元年", "type": "engineering", "course_change": false,
+      "name_zh": "塞商胡北流、导入六塔河失败", "name_en": "Failed diversion into the Liuta River",
+      "place_zh": "商胡（今河南濮阳东北）", "lon": 115.029, "lat": 35.762, "location_precision": "county_seat_proxy",
+      "description_zh": "堵塞北流、引河入六塔河，当夜即决，北流复行。",
+      "description_en": "The Northern Flow was closed and the river turned into the Liuta channel, which burst the same night.",
+      "citations": [{"work": "《宋史·河渠志》", "kind": "primary"}],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1099", "year": 1099, "era_zh": "北宋元符二年", "type": "course_change", "course_change": true,
+      "name_zh": "内黄口决，东流断绝", "name_en": "Neihuangkou breach ends the Eastern Flow",
+      "place_zh": "内黄口（今河南内黄一带）", "lon": 114.901, "lat": 35.971, "location_precision": "county_seat_proxy",
+      "description_zh": "河决内黄口，东流断绝，黄河复归北流。东流（经今无棣一带入海）自此废。",
+      "description_en": "Breach at Neihuangkou cut off the Eastern Flow (which reached the sea near Wudi); the river returned to the Northern Flow.",
+      "citations": [
+        {"work": "《宋史·河渠志》", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1128", "year": 1128, "era_zh": "南宋建炎二年", "type": "deliberate_breach", "course_change": true,
+      "name_zh": "杜充决河", "name_en": "Du Chong's deliberate breach",
+      "place_zh": "滑州（今河南滑县）一带", "lon": 114.519, "lat": 35.575, "location_precision": "county_seat_proxy",
+      "description_zh": "东京留守杜充为阻金兵决黄河，河自泗入淮，开始由黄海入海，揭开长期南流（夺淮）序幕。学界对“全河夺淮”的年代有1128年与1194年等不同看法。",
+      "description_en": "Du Chong breached the dikes to stop the Jin army; the river entered the Huai system via the Si River, beginning the long southern (Huai) period. Scholars date the full capture of the Huai differently (1128 vs 1194).",
+      "citations": [
+        {"work": "《宋史·高宗纪二》“是冬，杜充决黄河，自泗入淮，以阻金兵”", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "medium",
+      "dispute": "1128 vs 1194 as the start of the Huai-capture period"
+    },
+    {
+      "id": "yr-1168", "year": 1168, "era_zh": "金大定八年", "type": "breach", "course_change": false,
+      "name_zh": "李固渡决口", "name_en": "Ligu Ford breach",
+      "place_zh": "李固渡（今河南滑县境）", "lon": 114.519, "lat": 35.575, "location_precision": "county_seat_proxy",
+      "description_zh": "河决李固渡，水溃曹州城，分流于单州之境；时称“新河水六分，旧河水四分”。",
+      "description_en": "Breach at Ligu Ford; part of the flow went towards Shanzhou – 'six parts in the new channel, four in the old'.",
+      "citations": [{"work": "《金史·河渠志》", "kind": "primary"}],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1194", "year": 1194, "era_zh": "金明昌五年", "type": "course_change", "course_change": true,
+      "name_zh": "阳武决口", "name_en": "Yangwu breach",
+      "place_zh": "阳武（今河南原阳）", "lon": 113.94, "lat": 35.065, "location_precision": "county_seat_proxy",
+      "description_zh": "河决阳武故堤，灌封丘而东。传统上（胡渭）以此为黄河第四次大徙、全面南流夺淮之始；与1128年说并存。",
+      "description_en": "Breach of the old Yangwu dike flooding east past Fengqiu; traditionally (Hu Wei) counted as the fourth great shift and the start of the full southern course.",
+      "citations": [
+        {"work": "《金史·河渠志》", "kind": "primary"},
+        {"work": "胡渭《禹贡锥指》", "kind": "primary"},
+        {"work": "Wikipedia: 1194 Yellow River flood", "kind": "web", "url": "https://en.wikipedia.org/wiki/1194_Yellow_River_flood"}
+      ],
+      "confidence": "medium",
+      "dispute": "1128 vs 1194 as the start of the Huai-capture period"
+    },
+    {
+      "id": "yr-1234", "year": 1234, "era_zh": "金天兴三年", "type": "deliberate_breach", "course_change": true,
+      "name_zh": "寸金淀决水", "name_en": "Cunjindian diversion",
+      "place_zh": "寸金淀（开封以北）", "lon": 114.307, "lat": 34.797, "location_precision": "county_seat_proxy",
+      "description_zh": "蒙古军决寸金淀之水以灌宋军，黄河由此夺涡河入淮。",
+      "description_en": "Mongol forces released water at Cunjindian north of Kaifeng; the river shifted into the Guo River and the Huai system.",
+      "citations": [{"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}],
+      "confidence": "low"
+    },
+    {
+      "id": "yr-1286", "year": 1286, "era_zh": "元至元二十三年", "type": "breach", "course_change": false,
+      "name_zh": "河决开封、祥符等十五处", "name_en": "Fifteen breaches around Kaifeng",
+      "place_zh": "开封、祥符、陈留、杞等", "lon": 114.307, "lat": 34.797, "location_precision": "county_seat_proxy",
+      "description_zh": "多处决口，征发民夫二十余万修堤。",
+      "description_en": "Breaches at fifteen places; over 200,000 labourers mobilised for repairs.",
+      "citations": [{"work": "《元史·河渠志》", "kind": "primary"}],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1297", "year": 1297, "era_zh": "元大德元年", "type": "breach", "course_change": false,
+      "name_zh": "杞县蒲口决口", "name_en": "Pukou breach, Qi County",
+      "place_zh": "杞县蒲口（今河南杞县）", "lon": 114.78, "lat": 34.55, "location_precision": "county_seat_proxy",
+      "description_zh": "河决杞县蒲口，次年再决，汴梁、归德被淹。",
+      "description_en": "Breach at Pukou; repeated the next year, flooding Bianliang and Guide.",
+      "citations": [{"work": "《元史·河渠志》", "kind": "primary"}],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1344", "year": 1344, "era_zh": "元至正四年", "type": "breach", "course_change": true,
+      "name_zh": "白茅堤决口", "name_en": "Baimao dike breach",
+      "place_zh": "白茅口（今山东曹县）", "lon": 115.542, "lat": 34.825, "location_precision": "county_seat_proxy",
+      "description_zh": "大雨二十余日，河北决白茅堤，又北决金堤；主流东北入运河，再南入淮，泛滥约七年。",
+      "description_en": "After twenty days of rain the river broke the Baimao dike to the north; the main flow entered the Grand Canal then the Huai, flooding for about seven years.",
+      "citations": [
+        {"work": "《元史·河渠志三》", "kind": "primary"},
+        {"work": "袁仲翔等《中国历代治河》(1991)", "kind": "secondary"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1351", "year": 1351, "era_zh": "元至正十一年", "type": "engineering", "course_change": true,
+      "name_zh": "贾鲁治河", "name_en": "Jia Lu's river works",
+      "place_zh": "曹州至徐州段（贾鲁河）", "lon": 115.542, "lat": 34.825, "location_precision": "county_seat_proxy",
+      "description_zh": "贾鲁堵白茅决口，挽河东南行，经徐州入泗、淮；其所治曹州至徐州一段后称“贾鲁河”。",
+      "description_en": "Jia Lu closed the Baimao breach and led the river south-east via Xuzhou into the Si and Huai; the Caozhou–Xuzhou stretch became known as the Jia Lu River.",
+      "citations": [
+        {"work": "《元史·贾鲁传》", "kind": "primary"},
+        {"work": "欧阳玄《至正河防记》", "kind": "primary"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1391", "year": 1391, "era_zh": "明洪武二十四年", "type": "course_change", "course_change": true,
+      "name_zh": "原武黑洋山决口", "name_en": "Heiyangshan breach, Yuanwu",
+      "place_zh": "原武黑洋山（今河南原阳）", "lon": 113.94, "lat": 35.065, "location_precision": "county_seat_proxy",
+      "description_zh": "河决原武黑洋山，东经开封城北，又东南由陈州、项城、太和、颍州、颍上至寿州正阳镇全入于淮；贾鲁河故道淤。",
+      "description_en": "Breach at Heiyangshan; the river passed north of Kaifeng then south-east via Chenzhou, Xiangcheng, Taihe and Yingzhou into the Huai at Zhengyang; the Jia Lu channel silted.",
+      "citations": [
+        {"work": "《明史·河渠志一》", "kind": "primary"},
+        {"work": "《黄河志》(2010)", "kind": "secondary"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1494", "year": 1494, "era_zh": "明弘治七年", "type": "engineering", "course_change": true,
+      "name_zh": "刘大夏、李兴治河（筑太行堤）", "name_en": "Liu Daxia and Li Xing's works (Taihang dike)",
+      "place_zh": "黄陵冈—荆隆口（今河南兰考、封丘一带）", "lon": 114.821, "lat": 34.822, "location_precision": "county_seat_proxy",
+      "description_zh": "堵塞北岸决口、筑太行堤，北流断绝，河道经徐州、淮安夺淮入海的格局由此基本确立，直至1850年代。",
+      "description_en": "Northern breaches were closed and the Taihang dike built; the course past Xuzhou and Huai'an into the Huai was fixed until the 1850s.",
+      "citations": [
+        {"work": "《明史·河渠志一》《明史·刘大夏传》", "kind": "primary"},
+        {"work": "Wikipedia: 1494 Yellow River flood (citing Tsai, The Eunuchs in the Ming Dynasty, 1996)", "kind": "web", "url": "https://en.wikipedia.org/wiki/1494_Yellow_River_flood"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "yr-1855", "year": 1855, "date": "1855-08-01", "era_zh": "清咸丰五年六月十九日", "type": "course_change", "course_change": true,
+      "name_zh": "铜瓦厢决口（黄河北徙）", "name_en": "Tongwaxiang breach (northward shift)",
+      "place_zh": "铜瓦厢（今河南兰考东坝头）", "lon": 114.70, "lat": 34.92, "location_precision": "town_proxy",
+      "description_zh": "河决北岸铜瓦厢，先西北后东北，在山东夺大清河（古济水）由利津入渤海，结束约七百年的南流夺淮。",
+      "description_en": "Breach on the northern bank at Tongwaxiang; the river captured the Daqing (former Ji) River in Shandong and entered the Bohai near Lijin, ending ~700 years of southern flow.",
+      "citations": [
+        {"work": "《清史稿·文宗本纪》", "kind": "primary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "yr-1938", "year": 1938, "date": "1938-06-09", "era_zh": "民国二十七年六月", "type": "deliberate_breach", "course_change": true,
+      "name_zh": "花园口决堤", "name_en": "Huayuankou dike breach",
+      "place_zh": "花园口（郑州北，黄河南岸）", "lon": 113.66, "lat": 34.91, "location_precision": "town_proxy",
+      "description_zh": "为阻日军西进，国民政府于6月6日夜起掘堤，9日炸开大堤。河水一股经贾鲁河、颍河至正阳关入淮，一股自中牟沿涡河入淮；泛滥八年，豫皖苏44县市受灾。",
+      "description_en": "Dikes were breached (6–9 June) to slow the Japanese advance; one branch flowed via the Jialu and Ying rivers to the Huai at Zhengyangguan, another along the Guo River; flooding lasted eight years and affected 44 counties.",
+      "citations": [
+        {"work": "袁仲翔等《中国历代治河》(1991)", "kind": "secondary"},
+        {"work": "Wikipedia: Changes in the course of the Yellow River", "kind": "web", "url": "https://en.wikipedia.org/wiki/Changes_in_the_course_of_the_Yellow_River"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "yr-1947", "year": 1947, "date": "1947-03-15", "era_zh": "民国三十六年", "type": "return", "course_change": true,
+      "name_zh": "花园口堵口合龙，黄河归故", "name_en": "Huayuankou closed – river returns to the northern course",
+      "place_zh": "花园口", "lon": 113.66, "lat": 34.91, "location_precision": "town_proxy",
+      "description_zh": "花园口决口堵复，黄河回归1855年以来的北流河道。",
+      "description_en": "The Huayuankou gap was closed and the river returned to its post-1855 northern course.",
+      "citations": [{"work": "袁仲翔等《中国历代治河》(1991)", "kind": "secondary"}],
+      "confidence": "high",
+      "notes": "Closure date commonly given as 15 March 1947."
+    },
+    {
+      "id": "yr-1964", "year": 1964, "date": "1964-01", "type": "mouth_shift", "course_change": false,
+      "name_zh": "尾闾改行刁口河流路", "name_en": "Mouth shifts to the Diaokou course",
+      "place_zh": "刁口河（今东营市河口区一带）", "lon": 118.529, "lat": 37.886, "location_precision": "county_seat_proxy",
+      "description_zh": "1964年1月黄河尾闾改道北上行刁口流路，至1976年5月废弃，行水约12年5个月。",
+      "description_en": "In January 1964 the lower course shifted north to the Diaokou channel, used until May 1976.",
+      "citations": [{"work": "吴晓等《三角洲废弃河道演化过程及受控机制——以黄河刁口废弃河道为例》，海洋地质与第四纪地质 41(2), 2021", "kind": "secondary", "url": "https://cgsjournals.com/zgdzdcqkw-data/hydzydsjdz/2021/2/PDF/2020070101.pdf"}],
+      "confidence": "high"
+    },
+    {
+      "id": "yr-1976", "year": 1976, "date": "1976-05-27", "type": "mouth_shift", "course_change": false,
+      "name_zh": "西河口人工改道清水沟", "name_en": "Artificial diversion to the Qingshuigou course",
+      "place_zh": "西河口（渔洼东北，今东营市垦利区）", "lon": 118.548, "lat": 37.588, "location_precision": "county_seat_proxy",
+      "description_zh": "1976年5月27日在西河口实施人工截流改道，黄河由刁口河改经清水沟入海。",
+      "description_en": "On 27 May 1976 the river was artificially diverted at Xihekou from the Diaokou course to the Qingshuigou course.",
+      "citations": [{"work": "陈宝冲《黄河口清水沟流路的河床演变及其影响》", "kind": "secondary", "url": "https://www.sciengine.com/doi/pdf/8BC721572BF048BC807109E8C05000ED"}],
+      "confidence": "high"
+    },
+    {
+      "id": "yr-1996", "year": 1996, "type": "mouth_shift", "course_change": false,
+      "name_zh": "清8出汊（尾闾改道）", "name_en": "Qing-8 distributary diversion",
+      "place_zh": "清水沟流路清8断面附近（今东营市垦利区）", "lon": 118.548, "lat": 37.588, "location_precision": "county_seat_proxy",
+      "description_zh": "1996年清水沟流路在清8断面附近出汊改道，此后黄河行水清8汊流路至今。",
+      "description_en": "In 1996 the Qingshuigou course was diverted at the Qing-8 section; the river has used the Qing-8 distributary since.",
+      "citations": [
+        {"work": "孔苗苗等，海洋地质前沿 2025(2) DOI:10.16028/j.1009-2722.2023.103", "kind": "secondary", "url": "https://www.cgsjournals.com/zgdzdcqkw-data/hydzqy/2025/2/PDF/2-kongmiaomiao.pdf"}
+      ],
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --color-paper: #f5f7f6;
+  --color-panel: #ffffff;
+  --color-ink: #1e2a2f;
+  --color-ink-soft: #4a5a61;
+  --color-ink-faint: #7d8b90;
+  --color-rule: #d9dfdc;
+  --color-rule-soft: #e9edeb;
+  --color-azurite: #2f5d8a;
+  --color-azurite-soft: #dde8f2;
+  --color-malachite: #3e7d6b;
+  --color-malachite-soft: #e1eee9;
+  --color-cinnabar: #b23a2f;
+  --color-ochre: #b8862f;
+  --color-sea: #dce6ec;
+  --color-land: #eef0ea;
+
+  --font-serif: "Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-panel: 6px;
+  --radius-control: 4px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-azurite);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-serif-year {
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #c9d1cd transparent;
+}
+
+/* map overlays */
+.maplibregl-ctrl-group {
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 1px var(--color-rule) !important;
+}
+.maplibregl-ctrl-scale {
+  border-color: var(--color-ink-soft) !important;
+  color: var(--color-ink-soft) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  font-family: var(--font-sans);
+}
+
+.atlas-label {
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  color: var(--color-ink);
+  text-shadow:
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 6px rgba(255, 255, 255, 0.9);
+  transform-origin: center;
+}
+.atlas-label--main {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.atlas-label--major {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.atlas-label--minor {
+  font-size: 12px;
+  color: var(--color-ink-soft);
+}
+.atlas-city {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  text-shadow: 0 0 2px #fff, 0 0 4px #fff;
+  cursor: default;
+}
+.atlas-city i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--color-ink);
+}
+.atlas-city--capital i {
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--color-cinnabar);
+  border-color: #fff;
+  box-shadow: 0 0 0 1px var(--color-cinnabar);
+}
+.atlas-event {
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--color-ochre);
+  cursor: pointer;
+}
+.atlas-event--river {
+  border-color: #d9822b;
+  background: #fff3e6;
+  width: 16px;
+  height: 16px;
+}
+.atlas-event--future {
+  opacity: 0.35;
+}

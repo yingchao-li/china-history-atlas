@@ -1,0 +1,94 @@
+{
+  "tested_on": "2026-12-10",
+  "test_environment": "Build container (network allowlist: GitHub, npm, PyPI only)",
+  "sources": [
+    {
+      "id": "jiangshan", "name": "江山时序 Jiangshan Atlas (Chronicles of the Realm)", "url": "https://github.com/DeanChensj/jiangshan-map",
+      "author": "DeanChensj and contributors", "format": "JavaScript bundles (JSON literals + VLQ-encoded coordinates)",
+      "spatial_resolution": "0.01° vertices, schematic", "temporal_coverage": "403 BCE – 1948 (224 phase snapshots)",
+      "licence": "GPL-3.0 (except the CHGIS-derived prefecture layer: academic, non-commercial, no redistribution – NOT imported)",
+      "redistributable": true, "reliability": "low–medium: hand-drawn against historical texts with Tan Qixiang's atlas as reference; per-feature source not recorded",
+      "access": "ok", "role": "primary political source 403 BCE–1948; walls, canals, schematic historical Yellow River, ancient lakes, former sea areas, events with bibliography, settlements/capitals",
+      "known_issues": ["Boundaries are schematic approximations (upstream disclaimer)", "Only 4 roles: main / protectorate / rival / neighbor – no jimi/vassal/tributary distinction", "Historical Yellow River: one line per long period (pre-11, 11–1048, 1048–1194, 1194–1855, 1855–); places the southward shift at 1194", "No 1938–1947 Huayuankou course"]
+    },
+    {
+      "id": "hb", "name": "historical-basemaps", "url": "https://github.com/aourednik/historical-basemaps",
+      "author": "André Ourednik and contributors", "format": "GeoJSON (EPSG:4326)",
+      "spatial_resolution": "world scale; BORDERPRECISION 1–3", "temporal_coverage": "123000 BCE – 2012 (59 snapshots; 51 used from 1000 BCE)",
+      "licence": "GPL-3.0", "redistributable": true,
+      "reliability": "low for pre-modern East Asia (coarse, cultural regions mixed with states)",
+      "access": "ok", "role": "comparison source; only open vector source covering 770–404 BCE besides Toolbay",
+      "known_issues": ["world_700 labels China 'Sui Empire' (Sui ended 618)", "world_1960 draws Tibet as separate polity", "Spring and Autumn shown as a single 'Zhou states' polygon", "Snapshots are single years carried forward"]
+    },
+    {
+      "id": "toolbay", "name": "cnhistory (山河时序) – Toolbay history-map extraction", "url": "https://github.com/keosu/cnhistory",
+      "author": "keosu; original maps toolbay.cc", "format": "GeoJSON traced from PNG colour masks",
+      "spatial_resolution": "~0.1° pixel, inferred georeferencing", "temporal_coverage": "2000 BCE – 2017 (651 intervals)",
+      "licence": "UNKNOWN – no licence in repository; rights remain with Toolbay", "redistributable": false,
+      "reliability": "low: raster colour patches, no colour→polity table (names joined from label anchors by this project)",
+      "access": "ok", "role": "research-only third source (dense year resolution, covers Spring and Autumn)",
+      "known_issues": ["polity_id null upstream", "Label anchors are not capitals", "Must not be redistributed"]
+    },
+    {
+      "id": "ne", "name": "Natural Earth 1:10m / 1:50m vectors (5.x)", "url": "https://github.com/nvkelso/natural-earth-vector",
+      "author": "Natural Earth (Tom Patterson, Nathaniel Vaughn Kelso et al.)", "format": "GeoJSON",
+      "spatial_resolution": "1:10m", "temporal_coverage": "modern (c. 2010s–2022)",
+      "licence": "Public domain", "redistributable": true, "reliability": "high for modern generalised geography",
+      "access": "ok", "role": "modern rivers/lakes/coastline reference, land basemap, de-facto modern boundaries",
+      "known_issues": ["Modern data only – never used as a historical reconstruction", "Not a certified national standard map"]
+    },
+    {
+      "id": "ne_chn", "name": "Natural Earth China point-of-view (admin_0_countries_chn, maritime_indicator_chn)", "url": "https://github.com/nvkelso/natural-earth-vector",
+      "author": "Natural Earth", "format": "GeoJSON", "spatial_resolution": "1:10m", "temporal_coverage": "modern",
+      "licence": "Public domain", "redistributable": true,
+      "reliability": "medium: Natural Earth's depiction of the PRC worldview; NOT the 自然资源部标准地图",
+      "access": "ok", "role": "default Modern Official Map mode (claims incl. Taiwan, 藏南, South China Sea dashed line)",
+      "known_issues": ["9 dash segments as drawn by Natural Earth; official maps since 2013 show 10 segments incl. one east of Taiwan", "Publication in China requires an approved standard map (审图号)"]
+    },
+    {
+      "id": "curated", "name": "China History Atlas curated tables", "url": "data/curated/",
+      "author": "this project", "format": "JSON",
+      "spatial_resolution": "point proxies (county seat / town)", "temporal_coverage": "602 BCE – 2020",
+      "licence": "CC BY 4.0 (tables); each record cites its own source", "redistributable": true,
+      "reliability": "per record (see confidence and citations)", "access": "ok",
+      "role": "Yellow River events and course periods, registered population/census, historical periods",
+      "known_issues": ["Event coordinates are county-seat proxies, not surveyed breach sites", "Population: registered counts only; N/A elsewhere"]
+    },
+    {
+      "id": "chgis", "name": "CHGIS V6 (China Historical GIS)", "url": "https://dataverse.harvard.edu/dataverse/chgis_v6",
+      "author": "Fairbank Center, Harvard & Center for Historical Geographical Studies, Fudan", "format": "Shapefile",
+      "spatial_resolution": "county/prefecture points & polygons; 1820 rivers (V4)", "temporal_coverage": "222 BCE – 1911",
+      "licence": "Free for academic research; no commercial use, resale or redistribution", "redistributable": false,
+      "reliability": "high (scholarly)", "access": "blocked from build environment (dataverse.harvard.edu not allow-listed)",
+      "role": "planned local-only adapter (scripts/download/manual_sources.md)",
+      "known_issues": ["Not downloadable here", "Cannot be redistributed with this project"]
+    },
+    {
+      "id": "tan_atlas", "name": "谭其骧主编《中国历史地图集》", "url": null,
+      "author": "谭其骧 (ed.)", "format": "printed atlas (no open vector release)", "spatial_resolution": "—", "temporal_coverage": "prehistory – 1911",
+      "licence": "copyright (SinoMaps Press)", "redistributable": false, "reliability": "high (scholarly reference)",
+      "access": "no open digital vectors found", "role": "reference only (cited by Jiangshan as checking reference)", "known_issues": ["Not digitised under an open licence"]
+    },
+    {
+      "id": "hydrosheds", "name": "HydroSHEDS / HydroRIVERS / HydroLAKES", "url": "https://www.hydrosheds.org/",
+      "author": "WWF / Lehner et al.", "format": "Shapefile / GeoDatabase", "spatial_resolution": "15 arc-second", "temporal_coverage": "modern",
+      "licence": "free with attribution (HydroSHEDS licence)", "redistributable": true, "reliability": "high (modern)",
+      "access": "blocked from build environment (data.hydrosheds.org)", "role": "optional higher-resolution modern hydrography",
+      "known_issues": ["Modern only"]
+    },
+    {
+      "id": "srtm_copernicus_gebco", "name": "SRTM / Copernicus DEM / GEBCO", "url": "https://registry.opendata.aws/terrain-tiles/",
+      "author": "NASA / ESA / GEBCO", "format": "raster", "spatial_resolution": "30–90 m", "temporal_coverage": "modern",
+      "licence": "public / open", "redistributable": true, "reliability": "high (modern)",
+      "access": "blocked from build environment", "role": "optional terrain hillshade & 3D terrain (local download script)",
+      "known_issues": ["Not bundled; 2D map runs without it"]
+    },
+    {
+      "id": "mnr_standard_map", "name": "自然资源部标准地图服务", "url": "http://bzdt.ch.mnr.gov.cn/",
+      "author": "中华人民共和国自然资源部", "format": "raster maps (PDF/JPG) with 审图号", "spatial_resolution": "—", "temporal_coverage": "current",
+      "licence": "free to use unmodified with 审图号; no vector release", "redistributable": false, "reliability": "authoritative",
+      "access": "not tested from build environment (not allow-listed); no vector download offered", "role": "authoritative reference for Modern Official Map styling",
+      "known_issues": ["Raster only – cannot be used as vector data"]
+    }
+  ]
+}

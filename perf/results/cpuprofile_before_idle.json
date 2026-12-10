@@ -1,0 +1,29 @@
+{
+ "scenario": "idle",
+ "wall_ms": 5000,
+ "sampled_ms": 5045,
+ "by_script": [
+  {
+   "name": "(idle)",
+   "ms": 5004.7,
+   "pct_of_profile": 99.2
+  },
+  {
+   "name": "(program)",
+   "ms": 40.1,
+   "pct_of_profile": 0.8
+  }
+ ],
+ "top_functions": [
+  {
+   "name": "(idle) @ (idle):-1",
+   "ms": 5004.7,
+   "pct_of_profile": 99.2
+  },
+  {
+   "name": "(program) @ (program):-1",
+   "ms": 40.1,
+   "pct_of_profile": 0.8
+  }
+ ]
+}

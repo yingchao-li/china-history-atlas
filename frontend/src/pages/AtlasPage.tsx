@@ -1,0 +1,153 @@
+import type { Map as MLMap } from "maplibre-gl";
+import { Mountain } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
+import { setTerrain, terrainAvailable } from "@/maps/terrain";
+import LeftPanel from "@/components/LeftPanel";
+import MapLegend from "@/components/MapLegend";
+import RightPanel from "@/components/RightPanel";
+import SnapshotBanner from "@/components/SnapshotBanner";
+import { useMapData, usePolities } from "@/hooks/useAtlasData";
+import { usePlayback } from "@/hooks/usePlayback";
+import { PerfProfiler, perfMark } from "@/lib/perf";
+import AtlasMap from "@/maps/AtlasMap";
+import { useAtlas } from "@/stores/atlasStore";
+import PlaybackControls from "@/timeline/PlaybackControls";
+import Timeline from "@/timeline/Timeline";
+
+export default function AtlasPage({ onMap }: { onMap?: (m: MLMap | null) => void }) {
+  const year = useAtlas((s) => s.year);
+  const setYear = useAtlas((s) => s.setYear);
+  const source = useAtlas((s) => s.source);
+  const mode = useAtlas((s) => s.mapMode);
+  const layers = useAtlas((s) => s.layers);
+  const layerOrder = useAtlas((s) => s.layerOrder);
+  const lang = useAtlas((s) => s.lang);
+  const selected = useAtlas((s) => s.selectedPolity);
+  const select = useAtlas((s) => s.selectPolity);
+  const flyTo = useAtlas((s) => s.flyTo);
+  const map = useRef<MLMap | null>(null);
+  const [hasTerrain, setHasTerrain] = useState(false);
+  const [terrainOn, setTerrainOn] = useState(false);
+  useEffect(() => {
+    terrainAvailable().then(setHasTerrain);
+  }, []);
+
+  const q = useMapData();
+  const ready = !q.isFetching && q.data?.year === year;
+  usePlayback(ready);
+  useEffect(() => {
+    if (q.data) perfMark("data-arrived", q.data.year);
+  }, [q.data]);
+  const modern = !!q.data?.modern?.available;
+  const pol = usePolities(year, source);
+  const polities = modern ? [] : pol.data?.polities;
+
+  useEffect(() => {
+    if (flyTo && map.current) map.current.flyTo({ center: [flyTo.lon, flyTo.lat], zoom: flyTo.zoom ?? map.current.getZoom(), duration: 900 });
+  }, [flyTo]);
+  useEffect(() => () => onMap?.(null), [onMap]);
+
+  const density = useMemo(() => {
+    const out: Record<string, number | null> = {};
+    for (const p of polities ?? []) out[p.name_zh] = p.population_density_per_km2;
+    return out;
+  }, [polities]);
+
+  const highlight = useMemo(() => {
+    const p = polities?.find((x) => x.name_zh === selected);
+    return p?.existence ? { start: p.existence.start, end: p.existence.end, label: `${p.name_zh} 存续区间` } : null;
+  }, [polities, selected]);
+
+  const modernNeedsYear = mode === "modern_official" && year < 1949;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1">
+        <PerfProfiler id="LeftPanel"><LeftPanel payload={q.data} polities={polities} /></PerfProfiler>
+        <main className="relative min-w-0 flex-1" aria-label="历史地图">
+          <PerfProfiler id="AtlasMap"><AtlasMap
+            payload={q.data}
+            mode={mode}
+            layers={layers}
+            layerOrder={layerOrder}
+            selectedPolity={selected}
+            onSelectPolity={(n) => select(n)}
+            onMapReady={(m) => {
+              map.current = m;
+              onMap?.(m);
+            }}
+            populationDensity={density}
+            lang={lang}
+          /></PerfProfiler>
+          <PerfProfiler id="SnapshotBanner"><SnapshotBanner payload={q.data} loading={q.isFetching} /></PerfProfiler>
+          <div className="absolute right-[10px] top-[150px] z-10">
+            <Tip side="left" content={hasTerrain ? "3D 地形（本地 DEM）" : "3D 地形需要本地地形数据，见 scripts/download/manual_sources.md"}>
+              <span>
+                <Button
+                  size="icon"
+                  variant={terrainOn ? "active" : "outline"}
+                  aria-label="3D 地形"
+                  disabled={!hasTerrain}
+                  onClick={() => {
+                    if (!map.current) return;
+                    setTerrain(map.current, !terrainOn);
+                    setTerrainOn(!terrainOn);
+                  }}
+                >
+                  <Mountain size={15} />
+                </Button>
+              </span>
+            </Tip>
+          </div>
+          <MapLegend modern={modern} />
+          {modern && q.data?.modern?.view === "official" && <SouthChinaSeaInset payload={q.data} />}
+          {q.isError && (
+            <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-cinnabar/40 bg-white px-4 py-2 text-cinnabar shadow">
+              无法连接后端服务：{String((q.error as Error)?.message ?? q.error)}。请确认已运行 <code>uvicorn atlas.api.main:app</code>。
+            </div>
+          )}
+          {modernNeedsYear && (
+            <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-rule bg-white px-4 py-2 shadow">
+              现代官方地图适用于1949年以后，古代王朝不使用现代国界。
+              <button className="ml-2 text-azurite underline" onClick={() => setYear(2026)}>跳到2026年</button>
+            </div>
+          )}
+          {mode === "population" && !modern && (
+            <div className="absolute right-14 top-3 z-10 max-w-[280px] rounded-[6px] border border-rule bg-white/92 px-3 py-2 text-[12px] shadow-sm">
+              按户籍登记口数/直接管辖面积着色；没有记录（±10年内）的政权显示为灰色 N/A。系统没有人口空间分布数据，不做插值。
+            </div>
+          )}
+        </main>
+        <PerfProfiler id="RightPanel"><RightPanel payload={q.data} polities={polities} /></PerfProfiler>
+      </div>
+      <footer className="shrink-0 border-t border-rule bg-panel px-3 pb-2 pt-2">
+        <div className="mb-6 flex items-center">
+          <PlaybackControls />
+        </div>
+        <PerfProfiler id="Timeline"><Timeline highlight={highlight} /></PerfProfiler>
+      </footer>
+    </div>
+  );
+}
+
+function SouthChinaSeaInset({ payload }: { payload: NonNullable<ReturnType<typeof useMapData>["data"]> }) {
+  const layers = useAtlas((s) => s.layers);
+  const layerOrder = useAtlas((s) => s.layerOrder);
+  return (
+    <div className="absolute bottom-10 right-3 z-10 h-[190px] w-[150px] overflow-hidden rounded-[4px] border border-ink-soft bg-white" data-testid="scs-inset">
+      <AtlasMap
+        payload={payload}
+        mode="political"
+        layers={{ ...layers, territories: { ...layers.territories, labels: "off" }, lakes: { ...layers.lakes, labels: "off" }, cities: { ...layers.cities, visible: false }, events: { ...layers.events, visible: false } }}
+        layerOrder={layerOrder}
+        showControls={false}
+        interactive={false}
+        initialView={{ center: [114.5, 12.5], zoom: 2.35 }}
+        testId="scs-inset-map"
+      />
+      <div className="absolute bottom-0 left-0 right-0 bg-white/85 text-center text-[11px]">南海诸岛</div>
+    </div>
+  );
+}

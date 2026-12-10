@@ -1,0 +1,338 @@
+{
+ "year_618": {
+  "dom": {
+   "total_nodes": 3310,
+   "timeline_svg_elements": 2741,
+   "label_markers": 34,
+   "city_markers": 85,
+   "event_markers": 1,
+   "hidden_markers": 102,
+   "canvases": 1,
+   "marks": [
+    [
+     "data-pushed",
+     1251
+    ],
+    [
+     "data-arrived",
+     1261
+    ],
+    [
+     "map-idle",
+     1815
+    ]
+   ],
+   "vitals": 1
+  },
+  "requests": [
+   {
+    "url": "/?perf=1",
+    "type": "Document",
+    "start_ms": 0,
+    "end_ms": 11,
+    "kb": 0.9
+   },
+   {
+    "url": "/assets/index-BAlAqo36.js",
+    "type": "Script",
+    "start_ms": 28,
+    "end_ms": 120,
+    "kb": 205.2
+   },
+   {
+    "url": "/assets/maplibre-D_8p6-2o.js",
+    "type": "Script",
+    "start_ms": 28,
+    "end_ms": 121,
+    "kb": 278.2
+   },
+   {
+    "url": "/assets/echarts-E9Oc3ODM.js",
+    "type": "Script",
+    "start_ms": 29,
+    "end_ms": 110,
+    "kb": 186.2
+   },
+   {
+    "url": "/assets/index-JZkPxsTH.css",
+    "type": "Stylesheet",
+    "start_ms": 29,
+    "end_ms": 59,
+    "kb": 16.4
+   },
+   {
+    "url": "/api/years",
+    "type": "Fetch",
+    "start_ms": 261,
+    "end_ms": 269,
+    "kb": 2
+   },
+   {
+    "url": "/api/basemap?zoom=4",
+    "type": "Fetch",
+    "start_ms": 263,
+    "end_ms": 722,
+    "kb": 147.4
+   },
+   {
+    "url": "/api/reference?zoom=5",
+    "type": "Fetch",
+    "start_ms": 263,
+    "end_ms": 809,
+    "kb": 220.5
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 319,
+    "end_ms": 319,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 320,
+    "end_ms": 321,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 324,
+    "end_ms": 324,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 325,
+    "end_ms": 325,
+    "kb": 0
+   },
+   {
+    "url": "/api/event-timeline",
+    "type": "Fetch",
+    "start_ms": 327,
+    "end_ms": 717,
+    "kb": 28.8
+   },
+   {
+    "url": "/api/coverage",
+    "type": "Fetch",
+    "start_ms": 328,
+    "end_ms": 714,
+    "kb": 10.9
+   },
+   {
+    "url": "/api/health",
+    "type": "Fetch",
+    "start_ms": 329,
+    "end_ms": 718,
+    "kb": 0.3
+   },
+   {
+    "url": "/api/map/618?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,…",
+    "type": "Fetch",
+    "start_ms": 330,
+    "end_ms": 862,
+    "kb": 50.7
+   },
+   {
+    "url": "/api/map/619?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,…",
+    "type": "Fetch",
+    "start_ms": 331,
+    "end_ms": 858,
+    "kb": 50.3
+   },
+   {
+    "url": "/api/map/617?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,…",
+    "type": "Fetch",
+    "start_ms": 332,
+    "end_ms": 897,
+    "kb": 45.5
+   },
+   {
+    "url": "/api/map/620?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers,…",
+    "type": "Fetch",
+    "start_ms": 333,
+    "end_ms": 920,
+    "kb": 50.3
+   },
+   {
+    "url": "/api/polities/618?source=auto",
+    "type": "Fetch",
+    "start_ms": 334,
+    "end_ms": 920,
+    "kb": 2.5
+   },
+   {
+    "url": "/favicon.svg",
+    "type": "Other",
+    "start_ms": 529,
+    "end_ms": 897,
+    "kb": 0.5
+   }
+  ]
+ },
+ "year_2026": {
+  "dom": {
+   "total_nodes": 4597,
+   "timeline_svg_elements": 2741,
+   "label_markers": 40,
+   "city_markers": 714,
+   "event_markers": 0,
+   "hidden_markers": 734,
+   "canvases": 2,
+   "marks": [
+    [
+     "data-pushed",
+     1044
+    ],
+    [
+     "data-arrived",
+     1086
+    ],
+    [
+     "map-idle",
+     1668
+    ]
+   ],
+   "vitals": 2
+  },
+  "requests": [
+   {
+    "url": "/?perf=1",
+    "type": "Document",
+    "start_ms": 0,
+    "end_ms": 6,
+    "kb": 0.9
+   },
+   {
+    "url": "/assets/index-BAlAqo36.js",
+    "type": "Script",
+    "start_ms": 20,
+    "end_ms": 118,
+    "kb": 205.2
+   },
+   {
+    "url": "/assets/maplibre-D_8p6-2o.js",
+    "type": "Script",
+    "start_ms": 22,
+    "end_ms": 135,
+    "kb": 278.2
+   },
+   {
+    "url": "/assets/echarts-E9Oc3ODM.js",
+    "type": "Script",
+    "start_ms": 22,
+    "end_ms": 114,
+    "kb": 186.2
+   },
+   {
+    "url": "/assets/index-JZkPxsTH.css",
+    "type": "Stylesheet",
+    "start_ms": 23,
+    "end_ms": 64,
+    "kb": 16.4
+   },
+   {
+    "url": "/api/years",
+    "type": "Fetch",
+    "start_ms": 246,
+    "end_ms": 251,
+    "kb": 2
+   },
+   {
+    "url": "/api/basemap?zoom=4",
+    "type": "Fetch",
+    "start_ms": 247,
+    "end_ms": 456,
+    "kb": 147.4
+   },
+   {
+    "url": "/api/reference?zoom=5",
+    "type": "Fetch",
+    "start_ms": 248,
+    "end_ms": 570,
+    "kb": 220.5
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 290,
+    "end_ms": 290,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 291,
+    "end_ms": 291,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 293,
+    "end_ms": 293,
+    "kb": 0
+   },
+   {
+    "url": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' h…",
+    "type": "Image",
+    "start_ms": 294,
+    "end_ms": 294,
+    "kb": 0
+   },
+   {
+    "url": "/api/event-timeline",
+    "type": "Fetch",
+    "start_ms": 296,
+    "end_ms": 443,
+    "kb": 28.8
+   },
+   {
+    "url": "/api/coverage",
+    "type": "Fetch",
+    "start_ms": 298,
+    "end_ms": 455,
+    "kb": 10.9
+   },
+   {
+    "url": "/api/health",
+    "type": "Fetch",
+    "start_ms": 299,
+    "end_ms": 442,
+    "kb": 0.3
+   },
+   {
+    "url": "/api/map/2026?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers…",
+    "type": "Fetch",
+    "start_ms": 301,
+    "end_ms": 693,
+    "kb": 151.9
+   },
+   {
+    "url": "/api/map/2025?source=auto&zoom=5&modern_view=official&layers=territories,regions,rivers…",
+    "type": "Fetch",
+    "start_ms": 302,
+    "end_ms": 726,
+    "kb": 151.9
+   },
+   {
+    "url": "/api/polities/2026?source=auto",
+    "type": "Fetch",
+    "start_ms": 304,
+    "end_ms": 724,
+    "kb": 2.2
+   },
+   {
+    "url": "/favicon.svg",
+    "type": "Other",
+    "start_ms": 419,
+    "end_ms": 574,
+    "kb": 0.5
+   }
+  ]
+ }
+}

@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PERIOD_PIGMENTS } from "@/lib/colors";
+import { addYears, formatYear, fromAstro, MAX_YEAR, MIN_YEAR, toAstro } from "@/lib/years";
+import { useCoverage, useEventTimeline, useYears } from "@/hooks/useAtlasData";
+import { useAtlas } from "@/stores/atlasStore";
+import type { Period } from "@/types/atlas";
+
+const LANE_H = 15;
+const AXIS_H = 18;
+const SOURCE_COLORS: Record<string, string> = { jiangshan: "#3e7d6b", hb: "#2f5d8a", toolbay: "#b8862f" };
+const SOURCE_LABEL: Record<string, string> = { jiangshan: "江山时序", hb: "HB 底图", toolbay: "Toolbay" };
+
+interface Props {
+  /** periods of the selected polity to highlight */
+  highlight?: { start: number; end: number; label: string } | null;
+  height?: number;
+}
+
+export default function Timeline({ highlight }: Props) {
+  const year = useAtlas((s) => s.year);
+  const setYear = useAtlas((s) => s.setYear);
+  const source = useAtlas((s) => s.source);
+  const years = useYears();
+  const coverage = useCoverage();
+  const events = useEventTimeline();
+  const ref = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(1000);
+  const [range, setRange] = useState<[number, number]>([MIN_YEAR, MAX_YEAR]);
+  const dragging = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(Math.max(320, e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const PAD = 72;
+  const a0 = toAstro(range[0]);
+  const a1 = toAstro(range[1]);
+  const x = useCallback((y: number) => PAD + ((toAstro(Math.max(MIN_YEAR, Math.min(MAX_YEAR, y))) - a0) / (a1 - a0)) * (width - PAD - 8), [a0, a1, width]);
+  const yearAt = useCallback(
+    (px: number) => {
+      const f = (px - PAD) / (width - PAD - 8);
+      const a = Math.round(a0 + Math.max(0, Math.min(1, f)) * (a1 - a0));
+      const y = fromAstro(a);
+      return y === 0 ? 1 : y;
+    },
+    [a0, a1, width],
+  );
+
+  const periods = years.data?.periods ?? [];
+  const lanes = Math.max(1, ...periods.map((p) => p.lane + 1));
+  const srcRows = Object.keys(coverage.data?.sources ?? {}).sort((a, b) => ["jiangshan", "toolbay", "hb"].indexOf(a) - ["jiangshan", "toolbay", "hb"].indexOf(b));
+  const lanesTop = AXIS_H;
+  const eventsTop = lanesTop + lanes * LANE_H + 4;
+  const coverTop = eventsTop + 20;
+  const ROW = 11;
+  const height = coverTop + srcRows.length * ROW + 4;
+
+  const ticks = useMemo(() => {
+    // round historical years (…, 前200, 前100, 1, 100, 200, …); year 0 does not exist, so 1 CE stands in
+    const span = a1 - a0;
+    const step = span > 2000 ? 200 : span > 1000 ? 100 : span > 400 ? 50 : span > 150 ? 20 : span > 60 ? 10 : 5;
+    const out: number[] = [];
+    for (let h = Math.ceil(range[0] / step) * step; h <= range[1]; h += step) out.push(h === 0 ? 1 : h);
+    return out;
+  }, [a0, a1, range]);
+
+  const onPointer = (e: React.PointerEvent<SVGSVGElement>) => {
+    const rect = ref.current!.getBoundingClientRect();
+    setYear(yearAt(e.clientX - rect.left));
+  };
+
+  const onWheel = (e: React.WheelEvent<SVGSVGElement>) => {
+    const rect = ref.current!.getBoundingClientRect();
+    const center = toAstro(yearAt(e.clientX - rect.left));
+    const span = a1 - a0;
+    const ns = Math.max(40, Math.min(toAstro(MAX_YEAR) - toAstro(MIN_YEAR), span * (e.deltaY > 0 ? 1.25 : 0.8)));
+    const f = (center - a0) / span;
+    let lo = Math.round(center - f * ns);
+    let hi = Math.round(lo + ns);
+    if (lo < toAstro(MIN_YEAR)) [lo, hi] = [toAstro(MIN_YEAR), toAstro(MIN_YEAR) + ns];
+    if (hi > toAstro(MAX_YEAR)) [lo, hi] = [toAstro(MAX_YEAR) - ns, toAstro(MAX_YEAR)];
+    setRange([fromAstro(lo === 0 ? 1 : lo), fromAstro(hi === 0 ? 1 : hi)]);
+  };
+
+  const focus = () => {
+    const lo = Math.max(MIN_YEAR, addYears(year, -150));
+    const hi = Math.min(MAX_YEAR, addYears(year, 150));
+    setRange([lo, hi]);
+  };
+
+  const periodFill = (p: Period, i: number) => PERIOD_PIGMENTS[(p.lane * 3 + i) % PERIOD_PIGMENTS.length];
+  const cx = x(year);
+  const yrEvents = (events.data?.events ?? []).filter((e) => e.category === "yellow_river");
+  const otherEvents = (events.data?.events ?? []).filter((e) => e.category !== "yellow_river");
+
+  return (
+    <div className="relative select-none" data-testid="timeline">
+      <div className="absolute right-2 -top-6 flex gap-1 text-[11.5px]">
+        <button className="rounded px-1.5 text-ink-soft hover:bg-rule-soft hover:text-ink" onClick={() => setRange([MIN_YEAR, MAX_YEAR])}>
+          全部年代
+        </button>
+        <button className="rounded px-1.5 text-ink-soft hover:bg-rule-soft hover:text-ink" onClick={focus}>
+          当前±150年
+        </button>
+      </div>
+      <svg
+        ref={ref}
+        width="100%"
+        height={height}
+        role="slider"
+        aria-label="年份时间轴"
+        aria-valuemin={MIN_YEAR}
+        aria-valuemax={MAX_YEAR}
+        aria-valuenow={year}
+        aria-valuetext={formatYear(year)}
+        tabIndex={0}
+        className="block cursor-ew-resize touch-none"
+        onPointerDown={(e) => {
+          dragging.current = true;
+          (e.target as Element).setPointerCapture?.(e.pointerId);
+          onPointer(e);
+        }}
+        onPointerMove={(e) => dragging.current && onPointer(e)}
+        onPointerUp={() => (dragging.current = false)}
+        onWheel={onWheel}
+      >
+        {/* axis */}
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={x(t)} x2={x(t)} y1={AXIS_H - 4} y2={height} stroke="#e3e8e5" />
+            <text x={x(t)} y={11} fontSize={10.5} textAnchor="middle" fill="#7d8b90">
+              {t < 0 ? `前${-t}` : t}
+            </text>
+          </g>
+        ))}
+        {/* BCE / CE boundary */}
+        {range[0] < 0 && range[1] > 0 && <line x1={x(1)} x2={x(1)} y1={AXIS_H - 4} y2={height} stroke="#b9c2be" strokeDasharray="2 2" />}
+        {/* row labels */}
+        <text x={6} y={lanesTop + 11} fontSize={11} fill="#4a5a61">时期</text>
+        <text x={6} y={eventsTop + 11} fontSize={11} fill="#4a5a61">事件</text>
+        {/* period lanes */}
+        {periods.map((p, i) => {
+          const x0 = x(p.start);
+          const x1 = x(addYears(p.end, 1));
+          if (x1 < PAD || x0 > width) return null;
+          const w = Math.max(1, x1 - x0);
+          const yTop = lanesTop + p.lane * LANE_H;
+          const active = p.start <= year && year <= p.end;
+          return (
+            <g key={p.key} onClick={(e) => { e.stopPropagation(); setYear(p.start); }} className="cursor-pointer">
+              <title>{`${p.name_zh}（${formatYear(p.start)}—${formatYear(p.end)}）${p.note_zh ? "：" + p.note_zh : ""}`}</title>
+              <rect x={x0} y={yTop + 1} width={w} height={LANE_H - 2} fill={periodFill(p, i)} opacity={active ? 0.95 : 0.55} stroke={active ? "#1e2a2f" : "none"} strokeWidth={0.8} />
+              {w > p.name_zh.length * 11 + 4 && (
+                <text x={x0 + 3} y={yTop + 11} fontSize={10.5} fill="#1e2a2f" style={{ fontFamily: "var(--font-serif)" }}>
+                  {p.name_zh}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {/* highlighted polity */}
+        {highlight && (
+          <rect x={x(highlight.start)} y={lanesTop} width={Math.max(2, x(addYears(highlight.end, 1)) - x(highlight.start))} height={lanes * LANE_H} fill="none" stroke="#2f5d8a" strokeWidth={1.5} strokeDasharray="4 2">
+            <title>{highlight.label}</title>
+          </rect>
+        )}
+        {/* events */}
+        {otherEvents.map((e) => (
+          <line key={e.id} x1={x(e.year)} x2={x(e.year)} y1={eventsTop + 9} y2={eventsTop + 15} stroke="#b8862f" strokeOpacity={0.55} />
+        ))}
+        {yrEvents.map((e) => (
+          <g key={e.id} onClick={(ev) => { ev.stopPropagation(); setYear(e.year); }} className="cursor-pointer">
+            <title>{`黄河：${e.name_zh}（${formatYear(e.year)}）`}</title>
+            {e.course_change ? (
+              <path d={`M${x(e.year) - 4},${eventsTop + 1} L${x(e.year) + 4},${eventsTop + 1} L${x(e.year)},${eventsTop + 8} Z`} fill="#1f5fbf" />
+            ) : (
+              <circle cx={x(e.year)} cy={eventsTop + 4} r={2.4} fill="#8fb8e6" />
+            )}
+          </g>
+        ))}
+        {/* source coverage */}
+        {srcRows.map((sid, r) => {
+          const rows = coverage.data?.sources[sid] ?? [];
+          const yTop = coverTop + r * ROW;
+          const dim = source !== "auto" && source !== sid;
+          return (
+            <g key={sid} opacity={dim ? 0.35 : 1}>
+              <text x={6} y={yTop + 8} fontSize={9.5} fill="#7d8b90">
+                <title>数据覆盖：深色为分期断面，浅色为沿用的单年断面（竖线为断面年份）</title>
+                {SOURCE_LABEL[sid] ?? sid}
+              </text>
+              {rows.map((s) => {
+                const x0 = x(Math.max(MIN_YEAR, s.valid_from));
+                const x1 = x(Math.min(MAX_YEAR, s.valid_to));
+                if (x1 <= PAD) return null;
+                const isSnap = s.temporal_precision === "snapshot";
+                return (
+                  <g key={s.snapshot_id}>
+                    <rect x={x0} y={yTop + 2} width={Math.max(0.5, x1 - x0 - 0.5)} height={5} fill={SOURCE_COLORS[sid] ?? "#888"} opacity={isSnap ? 0.22 : 0.7} />
+                    {isSnap && s.data_year !== null && <rect x={x(s.data_year)} y={yTop + 1} width={1.5} height={7} fill={SOURCE_COLORS[sid]} />}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+        {/* cursor */}
+        <line x1={cx} x2={cx} y1={AXIS_H - 2} y2={height} stroke="#b23a2f" strokeWidth={1.6} />
+        <rect x={cx - 3} y={AXIS_H - 6} width={6} height={6} fill="#b23a2f" transform={`rotate(45 ${cx} ${AXIS_H - 3})`} />
+      </svg>
+    </div>
+  );
+}

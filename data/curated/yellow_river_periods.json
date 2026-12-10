@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "黄河下游流路分期（人工整理，用于判断可用河道几何是否与年份相符）",
+    "method": "Periods are delimited by course-change events in yellow_river_events.json. The 'geometry' block states which digitised course (if any) can be shown and how well it matches the period. No course is ever drawn by this project.",
+    "status_values": {
+      "schematic_match": "a digitised schematic course exists for the whole period",
+      "schematic_mismatch": "the only digitised course available was drawn for a different (neighbouring) period – shown with a warning",
+      "modern_proxy": "the modern channel is shown as an approximate proxy (lower course largely unchanged since)",
+      "unavailable": "no digitised course; only events/text are shown"
+    }
+  },
+  "periods": [
+    {
+      "id": "yrp-yu", "valid_from": -99999, "valid_to": -602,
+      "name_zh": "禹河故道期（先秦，《禹贡》所载）", "name_en": "Yu course (pre-602 BCE)",
+      "mouth_zh": "北流经今河北，于天津附近入渤海", "starts_with_event": null,
+      "geometry": {"status": "schematic_mismatch", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序仅有“公元11年以前”一条示意河道，对应西汉故道而非禹河，不能代表前602年以前的河道。"}
+    },
+    {
+      "id": "yrp-xihan", "valid_from": -602, "valid_to": 11,
+      "name_zh": "西汉故道期（前602—公元11）", "name_en": "Western Han course (602 BCE – 11 CE)",
+      "mouth_zh": "东北流，于章武（今沧州东北）一带入渤海", "starts_with_event": "yr-602bce",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序“前11年以前”示意河道（单线，0.01°）。"}
+    },
+    {
+      "id": "yrp-xinmang", "valid_from": 11, "valid_to": 70,
+      "name_zh": "新莽决河泛滥期（11—70）", "name_en": "Post-11 CE flooding (no stable channel)",
+      "mouth_zh": "泛清河以东数郡，千乘一带入海", "starts_with_event": "yr-11",
+      "geometry": {"status": "schematic_mismatch", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "此期无稳定河槽；江山时序自公元11年即显示王景治河后的河道，与此期不符。"}
+    },
+    {
+      "id": "yrp-donghan", "valid_from": 70, "valid_to": 1048,
+      "name_zh": "东汉故道期（王景治河后，70—1048）", "name_en": "Eastern Han (Wang Jing) course (70–1048)",
+      "mouth_zh": "经今聊城、禹城，于利津一带入渤海", "starts_with_event": "yr-70",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序11—1048年示意河道；1034年横陇河等支派未表示。"}
+    },
+    {
+      "id": "yrp-beisong", "valid_from": 1048, "valid_to": 1128,
+      "name_zh": "北宋北流/东流期（1048—1128）", "name_en": "Song Northern / Eastern Flows (1048–1128)",
+      "mouth_zh": "北流于今天津附近入海；东流（约1060—1099）于无棣一带入海", "starts_with_event": "yr-1048",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序1048—1194年两条示意河道（主流与分流）；东流的启闭年代未逐年表示。"}
+    },
+    {
+      "id": "yrp-nanfan-early", "valid_from": 1128, "valid_to": 1194,
+      "name_zh": "南泛初期（1128—1194，多股分流入泗、淮）", "name_en": "Early southern diversion (1128–1194)",
+      "mouth_zh": "经泗水、淮河由黄海入海（部分水流仍走旧道）", "starts_with_event": "yr-1128",
+      "dispute_zh": "“全河夺淮”始于1128年还是1194年，学界说法不一。",
+      "geometry": {"status": "schematic_mismatch", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序将南流起点定为1194年，1128—1194年仍显示北宋河道；与1128年杜充决河后的南泛不符。"}
+    },
+    {
+      "id": "yrp-duohuai", "valid_from": 1194, "valid_to": 1494,
+      "name_zh": "夺淮多股分流期（1194—1494）", "name_en": "Huai-capture, multiple channels (1194–1494)",
+      "mouth_zh": "经泗、涡、颍等入淮，由黄海入海", "starts_with_event": "yr-1194",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序1194—1855主流与1194—1580分流示意线；1234、1344、1391等改道未逐次表示。"}
+    },
+    {
+      "id": "yrp-mingqing", "valid_from": 1494, "valid_to": 1855,
+      "name_zh": "明清南流期（1494—1855，经徐州、淮安夺淮入海）", "name_en": "Ming–Qing southern course (1494–1855)",
+      "mouth_zh": "经徐州、淮安，于云梯关一带入黄海", "starts_with_event": "yr-1494",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序1194—1855主流示意线。"}
+    },
+    {
+      "id": "yrp-beixi", "valid_from": 1855, "valid_to": 1938,
+      "name_zh": "铜瓦厢改道后北流期（1855—1938）", "name_en": "Post-Tongwaxiang northern course (1855–1938)",
+      "mouth_zh": "夺大清河，于利津一带入渤海（尾闾多次摆动）", "starts_with_event": "yr-1855",
+      "geometry": {"status": "schematic_match", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "江山时序1855年以后示意线；可叠加现代河道（Natural Earth）作对照。尾闾流路摆动未表示。"}
+    },
+    {
+      "id": "yrp-huafan", "valid_from": 1938, "valid_to": 1947,
+      "name_zh": "花园口南泛期（1938—1947）", "name_en": "Huayuankou flooding period (1938–1947)",
+      "mouth_zh": "经贾鲁河、颍河、涡河入淮", "starts_with_event": "yr-1938",
+      "geometry": {"status": "unavailable", "source_id": null, "river_key": null,
+                    "style_existing_as": "abandoned",
+                    "note_zh": "无可用的南泛河道或黄泛区矢量数据；北流河道在此期间大部断流，以“废弃/断流”样式显示。"}
+    },
+    {
+      "id": "yrp-guigu", "valid_from": 1947, "valid_to": 1976,
+      "name_zh": "归故后北流期（1947—1976）", "name_en": "Return to the northern course (1947–1976)",
+      "mouth_zh": "利津以下尾闾：1964年起行刁口河流路", "starts_with_event": "yr-1947",
+      "geometry": {"status": "modern_proxy", "source_id": "jiangshan", "river_key": "Huang",
+                    "note_zh": "下游河道与1855年以来大体一致；入海口段未区分神仙沟、刁口河等流路。"}
+    },
+    {
+      "id": "yrp-qingshuigou", "valid_from": 1976, "valid_to": 1996,
+      "name_zh": "清水沟流路期（1976—1996）", "name_en": "Qingshuigou mouth period (1976–1996)",
+      "mouth_zh": "清水沟流路入海", "starts_with_event": "yr-1976",
+      "geometry": {"status": "modern_proxy", "source_id": "ne", "river_key": "Huang",
+                    "note_zh": "以 Natural Earth 现代河道作近似；入海口位置为现代状态，不代表1976—1996年的清水沟口门。"}
+    },
+    {
+      "id": "yrp-qing8", "valid_from": 1996, "valid_to": 99999,
+      "name_zh": "清8汊流路期（1996—今）", "name_en": "Qing-8 distributary (1996–present)",
+      "mouth_zh": "清8汊流路入海", "starts_with_event": "yr-1996",
+      "geometry": {"status": "modern_proxy", "source_id": "ne", "river_key": "Huang",
+                    "note_zh": "Natural Earth 现代河道（约2010年代）。"}
+    }
+  ]
+}

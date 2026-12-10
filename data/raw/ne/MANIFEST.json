@@ -1,0 +1,108 @@
+{
+  "source_id": "ne",
+  "repository": "https://github.com/nvkelso/natural-earth-vector.git",
+  "commit": "ca96624a56bd078437bca8184e78163e5039ad19",
+  "commit_date": "2022-06-02T00:25:00-07:00",
+  "retrieved_at": "2026-12-10T07:05:57+00:00",
+  "licence": "Public domain",
+  "redistributable": true,
+  "research_only": false,
+  "notes": "Natural Earth vector data; modern reference only.",
+  "files": [
+    {
+      "path": "geojson/ne_10m_admin_0_countries.geojson",
+      "bytes": 13287234,
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    },
+    {
+      "path": "geojson/ne_10m_admin_0_countries_chn.geojson",
+      "bytes": 13205107,
+      "sha256": "a13bf5f310fde87bc0a5f994f8ce9bd706cc198d8ee37d221e61c2546b945372"
+    },
+    {
+      "path": "geojson/ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson",
+      "bytes": 14655,
+      "sha256": "6d8649e20b41a944937cbca983052c99c74662e681e7551c3936aff40cbfc17b"
+    },
+    {
+      "path": "geojson/ne_10m_admin_0_disputed_areas.geojson",
+      "bytes": 701323,
+      "sha256": "9cafef8b7dfb6b164dc58f218f981f4ace9f716f6c03795d4c62d1ac9f3d50f5"
+    },
+    {
+      "path": "geojson/ne_10m_admin_0_boundary_lines_disputed_areas.geojson",
+      "bytes": 183831,
+      "sha256": "69f19da764e6982b43aebae4b1a356ffe74c33f2a3cdb462637c0ba8e969c30b"
+    },
+    {
+      "path": "geojson/ne_10m_admin_0_boundary_lines_land.geojson",
+      "bytes": 2284669,
+      "sha256": "74d9c16229c095fde65943a9919e337682f044bcebccb120764f38edf3b70f4a"
+    },
+    {
+      "path": "geojson/ne_10m_rivers_lake_centerlines.geojson",
+      "bytes": 7307743,
+      "sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a"
+    },
+    {
+      "path": "geojson/ne_10m_lakes.geojson",
+      "bytes": 5043554,
+      "sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9"
+    },
+    {
+      "path": "geojson/ne_10m_lakes_historic.geojson",
+      "bytes": 28072,
+      "sha256": "43913ce0f5c18fe4d551d628b836af0da59ba193631767b5012a7f97b6a5b615"
+    },
+    {
+      "path": "geojson/ne_10m_coastline.geojson",
+      "bytes": 10110735,
+      "sha256": "6f75ae0e0de157b14946e2255eb1f5486d9a13819032e26d4610852d296788f6"
+    },
+    {
+      "path": "geojson/ne_50m_coastline.geojson",
+      "bytes": 1640858,
+      "sha256": "271f1c4c1908312bac6b29d158ea1356544beafc129f260005300913aa5ea283"
+    },
+    {
+      "path": "geojson/ne_50m_land.geojson",
+      "bytes": 1636166,
+      "sha256": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b"
+    },
+    {
+      "path": "geojson/ne_10m_land.geojson",
+      "bytes": 10157965,
+      "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416"
+    },
+    {
+      "path": "geojson/ne_10m_populated_places_simple.geojson",
+      "bytes": 4932147,
+      "sha256": "fd3fa867a320cbd5c5b6bb5bc550afeec2939fb2cef688e508007282a55ac42f"
+    },
+    {
+      "path": "geojson/ne_10m_geography_regions_polys.geojson",
+      "bytes": 5583870,
+      "sha256": "b7b26e50ea917d3696aec87f932def2bf5f890f5770e441d59c162c6f4c92a77"
+    },
+    {
+      "path": "geojson/ne_10m_playas.geojson",
+      "bytes": 196035,
+      "sha256": "3ece2a37f3e87d46869a45b05205bb78e273c83e191cee9ab60936368f4b9cc6"
+    },
+    {
+      "path": "geojson/ne_50m_admin_0_countries.geojson",
+      "bytes": 3083490,
+      "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+    },
+    {
+      "path": "LICENSE.md",
+      "bytes": 4636,
+      "sha256": "2631b5b39b6d1acc56de75235109b5af2dbb4b0ac5a127b6f06185977247fd4b"
+    },
+    {
+      "path": "VERSION",
+      "bytes": 10,
+      "sha256": "fa43123c5e3a802287a821ea65b4daeeb20ed63cfdc82a67c3dfa4aad0173280"
+    }
+  ]
+}

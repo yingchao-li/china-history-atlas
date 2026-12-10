@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+exports/
+data/processed/
+# Downloaded / generated data is rebuilt by `python scripts/build_data.py` and is never committed:
+# some sources have no licence (Toolbay), CHGIS/terrain/HydroSHEDS have their own terms, and the rest is large.
+# Only provenance manifests and hand-curated data (data/curated/) are tracked.
+data/raw/*/*
+!data/raw/*/MANIFEST.json
+data/validated/
+.DS_Store
+frontend/dist-profile/
+frontend/dist-baseline/
+perf/results/*.tmp

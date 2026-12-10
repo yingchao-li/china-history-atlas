@@ -1,0 +1,12 @@
+services:
+  atlas:
+    build: .
+    image: china-history-atlas:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./data/validated:/app/data/validated
+      - ./exports:/app/exports
+    environment:
+      ATLAS_ENABLE_RESEARCH_ONLY: "1"   # set to 0 to hide the unlicensed Toolbay source

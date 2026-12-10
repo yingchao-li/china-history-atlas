@@ -1,0 +1,173 @@
+{
+  "source_id": "jiangshan",
+  "repository": "https://github.com/DeanChensj/jiangshan-map.git",
+  "commit": "f355e3f31888466fda5fc18678934fe69b548b2c",
+  "commit_date": "2026-12-09T22:48:02-08:00",
+  "retrieved_at": "2026-12-10T07:07:02+00:00",
+  "licence": "GPL-3.0 (prefecture layer derived from CHGIS excluded: academic only, no redistribution)",
+  "redistributable": true,
+  "research_only": false,
+  "notes": "Hand-drawn schematic reconstructions; the CHGIS-derived prefecture layer is NOT imported.",
+  "files": [
+    {
+      "path": "js/atlas_snapshots.js",
+      "bytes": 2679122,
+      "sha256": "c900b5d4baca62db6ce9f375d0b0a5037e1bb18b77df08fc8dd857557e7ed981"
+    },
+    {
+      "path": "js/map_data.js",
+      "bytes": 348000,
+      "sha256": "cdfd39ce4bab7753ff2fa8b0c517ba635e5036dbe8786f0aa5115ff5e9554e90"
+    },
+    {
+      "path": "js/china_geo_data.js",
+      "bytes": 103457,
+      "sha256": "aa50363b6283aee1f91a56512d31a71b27c935de4520925c62bcb689839d43e6"
+    },
+    {
+      "path": "js/i18n_dict.js",
+      "bytes": 421994,
+      "sha256": "b16c1889ec352934865e70e2654046d76583e80a4c98a30b92c34a1ace5773cd"
+    },
+    {
+      "path": "data/sources/README.md",
+      "bytes": 4010,
+      "sha256": "207a155cb24922ed34e67e9da9ea16466ec13cd68b47875989cad4235f75a9b3"
+    },
+    {
+      "path": "data/sources/README_ZH.md",
+      "bytes": 3855,
+      "sha256": "d86d93c393522515cf3cd88467b95049425025b3eb8f2ccc6440ea09126bd2ce"
+    },
+    {
+      "path": "data/sources/baseline.json",
+      "bytes": 21512,
+      "sha256": "dd5117b25259161d98d442740f9e8672a7623ba65bf747160b434cb1faef9e67"
+    },
+    {
+      "path": "data/sources/beisong.json",
+      "bytes": 3923,
+      "sha256": "818bc966792d912684646bce9298b06d7cc0546b01ffaa3c8ce5661a596617db"
+    },
+    {
+      "path": "data/sources/donghan.json",
+      "bytes": 5330,
+      "sha256": "1042a90e48c7a971cc06ea7e7605140327fc4f4be7443912ed7ab7f8980ff322"
+    },
+    {
+      "path": "data/sources/dongjin.json",
+      "bytes": 23459,
+      "sha256": "728bc6b79d863269a5036cbda38c49abd0f1889c5d61f457673c993f726146c1"
+    },
+    {
+      "path": "data/sources/journeys.json",
+      "bytes": 21734,
+      "sha256": "8eb20a733e2adbb6c2081475c30516c665ea6b87fdbec3538d7f38453e0be0a7"
+    },
+    {
+      "path": "data/sources/ming.json",
+      "bytes": 11585,
+      "sha256": "158e7025f816d96cad6dd5591eac06dd153acb037a356d699cac124769003cb3"
+    },
+    {
+      "path": "data/sources/nanbei.json",
+      "bytes": 5465,
+      "sha256": "21ff76f99e9ebf77e736733d34ba0304538761ec17a3fe0492574fa83d27a146"
+    },
+    {
+      "path": "data/sources/nansong.json",
+      "bytes": 2334,
+      "sha256": "8ddb79eec91aa33b6e8ef8ea568dc188c41a269a20a0ebd3bacca992e7ac4161"
+    },
+    {
+      "path": "data/sources/persons.json",
+      "bytes": 30718,
+      "sha256": "383794fb1f5cab9c8a71c7af571c7ca28ed7826db9552ab6ea4ae12e4470dcdd"
+    },
+    {
+      "path": "data/sources/prc.json",
+      "bytes": 1827,
+      "sha256": "b7e619f48157f88f0d4f43430079d95e3ab38a4994e5621def91152ea8a13c44"
+    },
+    {
+      "path": "data/sources/qin.json",
+      "bytes": 16884,
+      "sha256": "f21654d146511b4272372b58bf87d7ac0d38c4ff032d42f7834c60462c29f333"
+    },
+    {
+      "path": "data/sources/qing.json",
+      "bytes": 6059,
+      "sha256": "1958e46aa27e741542e5a8f2450a49ff11971c2fd1fbe287c63f51e37c491140"
+    },
+    {
+      "path": "data/sources/roc.json",
+      "bytes": 2067,
+      "sha256": "a371b351f948a45a74d97e71b672173a20aee53310651b75e53a38d26a7d2dc1"
+    },
+    {
+      "path": "data/sources/sanguo.json",
+      "bytes": 29229,
+      "sha256": "ef2923cc386028187dcb390f6377dce6ce34a0efa1319129d2e1673379f248c5"
+    },
+    {
+      "path": "data/sources/sui.json",
+      "bytes": 6626,
+      "sha256": "26b52a5125313dbc0159ede3550c48978bf878f97b889bc50e2767d0808655f7"
+    },
+    {
+      "path": "data/sources/tang.json",
+      "bytes": 61325,
+      "sha256": "a39e9ae516458c46a8bebe9cf0ffa83cf9077168c1efff26b948de859eb54441"
+    },
+    {
+      "path": "data/sources/works.json",
+      "bytes": 15529,
+      "sha256": "4b00b1e7b9f76bf27fd1a91e6e9a91abb2685555e48e8847cade6d51ae54dfdd"
+    },
+    {
+      "path": "data/sources/wudai.json",
+      "bytes": 6494,
+      "sha256": "c80c23c71794a15778ff355982d5760450d77ca2714c5464e48837e2112b7b65"
+    },
+    {
+      "path": "data/sources/xihan.json",
+      "bytes": 3964,
+      "sha256": "20c364b2a4b4b63d3e923fd24be390212332b826bd84030fd63f6d2d512ef64e"
+    },
+    {
+      "path": "data/sources/xijin.json",
+      "bytes": 17564,
+      "sha256": "fe14b675c2f9fefe8e6b5bb3290f80b71510741193f8b5873bfefcb7e54925b5"
+    },
+    {
+      "path": "data/sources/yuan.json",
+      "bytes": 744,
+      "sha256": "188203be3933eb1e2e0ac4a395f80ec97a59e45521b3062c8618d55be40eed25"
+    },
+    {
+      "path": "data/sources/zhanguo.json",
+      "bytes": 6981,
+      "sha256": "5288e76df7c5166b78944c950567f9d2b8a072b381c003859930775b489741aa"
+    },
+    {
+      "path": "data/atlas/README.md",
+      "bytes": 4274,
+      "sha256": "9c4175fbfc2095b274798026dfe8cbedaa7feab051f2bd91691dd2d10ce94a77"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 35150,
+      "sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052"
+    },
+    {
+      "path": "README_ZH.md",
+      "bytes": 32522,
+      "sha256": "28c8e791727e1d5012580b29190d43ffda7fa324320e6b0a169bada70301e8a1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 35910,
+      "sha256": "6f67fbf8eb12f36f4a041db3afd315988b7fa42ba137e998814fbc5161e04977"
+    }
+  ]
+}
