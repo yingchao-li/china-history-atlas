@@ -6,6 +6,11 @@
 **真实性优先**：系统只显示已经数字化的数据，每个图层都带来源、时间精度、空间精度、置信度和重建方法；
 没有数据的地方显示 N/A / 无数据，绝不插值或补画。先读 [DATA_LIMITATIONS.md](DATA_LIMITATIONS.md)。
 
+<p align="center">
+  <img src="docs/screenshots/atlas-tang-669.webp" alt="669年唐朝疆域、都护府、黄河与时间轴" width="100%">
+</p>
+<p align="center"><sub>669 年：唐朝疆域、都护府、历史河道、政权详情与跨时代时间轴</sub></p>
+
 ## 快速开始（macOS Apple Silicon / Linux）
 
 需要 Python ≥ 3.10（推荐 3.11+）与 Node.js ≥ 20。
@@ -40,6 +45,84 @@ Docker：`docker compose up --build`。
 | 数据 | 数据源、许可证、可信度、已知问题、验证结果 |
 
 地图模式：历史政区、直接行政管辖、最大政治影响、历史自然地理、黄河改道、历史人口、历史行政区划、现代官方地图、不确定性、多源对比。
+
+## 界面预览
+
+### 历史地图与图层
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/atlas-qin-221-bce.webp" alt="前221年秦朝与历史自然地理">
+      <br><sub><b>前 221 年 · 秦</b><br>自然地理模式、历史河道、都城和政权详情。</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/atlas-song-1111.webp" alt="1111年北宋、辽、西夏与周边政权">
+      <br><sub><b>1111 年 · 多政权并立</b><br>宋、辽、西夏、大理及周边政权，附人口与面积信息。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/atlas-admin-layers-1410.webp" alt="1410年行政区划与图层管理">
+      <br><sub><b>1410 年 · 历史行政区划</b><br>一级政区、图层开关、透明度、样式与标签密度管理。</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/atlas-modern-2026.webp" alt="2026年现代官方地图展示模式">
+      <br><sub><b>2026 年 · 现代展示模式</b><br>主张、实际管辖、争议区、南海断续线与南海诸岛附图。</sub>
+    </td>
+  </tr>
+</table>
+
+### 黄河改道专题
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/yellow-river-1855.webp" alt="1855年黄河铜瓦厢改道后北流期">
+      <br><sub><b>1855 年 · 铜瓦厢改道</b><br>13 个流路分期、事件位置、推导入海口与河道长度图表。</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/yellow-river-1937-1939.webp" alt="1937年与1939年黄河河道双图对比">
+      <br><sub><b>1937 / 1939 · 花园口决堤前后</b><br>同步双图、几何可用性说明、期间事件与历史故道。</sub>
+    </td>
+  </tr>
+</table>
+
+### 多数据源疆域对比
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/compare-yuan-side-by-side.webp" alt="1280年元朝疆域双屏数据源对比">
+      <br><sub><b>双屏比较</b><br>同一时期、不同数据源的重建结果与差异区域。</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/compare-yuan-overlay.webp" alt="1280年元朝疆域叠加对比">
+      <br><sub><b>叠加比较</b><br>交集、并集、对称差、IoU、Hausdorff 距离与面积差。</sub>
+    </td>
+  </tr>
+</table>
+
+### 统计、来源与导出
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/statistics-overview.webp" alt="历代疆域面积与人口统计">
+      <br><sub><b>统计分析</b><br>历代疆域面积、同年政权比较以及户籍和普查人口。</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/data-sources.webp" alt="数据来源、许可证和已知限制">
+      <br><sub><b>数据可追溯性</b><br>来源、许可证、访问状态、可信度和已知问题集中展示。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/screenshots/export-dialog.webp" alt="地图导出格式、分辨率和图层选择">
+      <br><sub><b>地图与数据导出</b><br>PNG、SVG、PDF、GeoJSON、TopoJSON、CSV、GIF、MP4，支持多年份批量导出。</sub>
+    </td>
+  </tr>
+</table>
 
 ### 时间规则
 年份为历史纪年整数：`-221` = 前221年，没有公元0年（前1年之后是1年），共 2796 个年度节点。
@@ -98,6 +181,15 @@ docs/            架构说明、验证报告
 make test-backend      # 90 项 pytest，覆盖率约 91%
 make test-frontend     # tsc 类型检查 + 17 项 vitest
 make e2e               # 8 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+```
+
+更新 README 截图（需安装 `cwebp`，并先在 `:8000` 启动生产构建）：
+
+```bash
+cd frontend
+npm run screenshots:readme
+# 使用其他地址或浏览器：
+# ATLAS_SCREENSHOT_BASE=http://127.0.0.1:8765 PW_CHROME=/path/to/chrome npm run screenshots:readme
 ```
 
 ## 导出
