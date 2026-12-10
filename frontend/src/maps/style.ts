@@ -9,8 +9,13 @@ export function baseStyle(): StyleSpecification {
     name: "China History Atlas",
     sources: {},
     layers: [{ id: "background", type: "background", paint: { "background-color": WATER.sea } }],
+    // Apple Maps feel: no hard outlines, soft pastel land and water, labels with a white halo (see index.css)
   };
 }
+
+/** Apple Maps light palette (land is warm off-white; water comes from `WATER.sea`). */
+export const LAND = "#f4f2ed";
+export const SELECT_BLUE = "#007aff";
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -70,21 +75,27 @@ export const FOREIGN_CLICK_LAYERS = ["fi-terr-ring", "fi-terr-solid", "fi-port",
 export function layerSpecs(): Record<string, LayerSpecification[]> {
   return {
     base: [
-      { id: "land-fill", type: "fill", source: "land", paint: { "fill-color": "#eef0ea" } },
-      { id: "land-line", type: "line", source: "land", paint: { "line-color": "#b7c0bb", "line-width": 0.6 } },
+      // soft shading on the water side of the coast: drawn under the land so only the sea half is visible
+      {
+        id: "land-shore", type: "line", source: "land",
+        paint: { "line-color": "#8fbde4", "line-width": ["interpolate", ["linear"], ["zoom"], 2, 4, 8, 14], "line-blur": ["interpolate", ["linear"], ["zoom"], 2, 3, 8, 10], "line-opacity": 0.55 },
+        layout: { "line-join": "round" },
+      },
+      { id: "land-fill", type: "fill", source: "land", paint: { "fill-color": LAND } },
+      { id: "land-line", type: "line", source: "land", paint: { "line-color": "#9fc2df", "line-width": 0.7, "line-opacity": 0.8 } },
     ],
     physical_regions: [
       {
         id: "phys-fill", type: "fill", source: "physical",
         paint: {
-          "fill-color": ["match", ["get", "featurecla"], "Desert", "#e6dcc2", "Range/mtn", "#d7d6c6", "Plateau", "#dedbc9", "#e3e3d6"],
-          "fill-opacity": 0.6,
+          "fill-color": ["match", ["get", "featurecla"], "Desert", "#efe3c4", "Range/mtn", "#d9e2cb", "Plateau", "#e8e4cf", "#e6e9da"],
+          "fill-opacity": 0.78,
         },
       },
     ],
     paleo_sea: [
-      { id: "paleo-fill", type: "fill", source: "paleo-sea", paint: { "fill-color": "#cfdfeb", "fill-opacity": 1 } },
-      { id: "paleo-line", type: "line", source: "paleo-sea", paint: { "line-color": "#6a93b8", "line-width": 1.1, "line-dasharray": [3, 1.5] } },
+      { id: "paleo-fill", type: "fill", source: "paleo-sea", paint: { "fill-color": "#a9cdea", "fill-opacity": 1 } },
+      { id: "paleo-line", type: "line", source: "paleo-sea", paint: { "line-color": "#5f9bd4", "line-width": 1.1, "line-dasharray": [3, 1.5] } },
     ],
     territories: [
       {
@@ -96,50 +107,64 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
         filter: ["in", ["get", "control_type"], ["literal", PATTERNED_CONTROLS]],
         paint: { "fill-pattern": PATTERN_BY_CONTROL, "fill-opacity": 0.55 },
       },
+      // a faint white casing under the borders keeps them crisp on every fill colour, as in Apple Maps
+      {
+        id: "terr-casing", type: "line", source: "territories",
+        paint: { "line-color": "rgba(255,255,255,0.6)", "line-width": 2.6 },
+        layout: { "line-join": "round" },
+      },
       {
         id: "terr-line", type: "line", source: "territories",
         paint: {
-          "line-color": ["case", ["boolean", ["feature-state", "hover"], false], "#1e2a2f", "#56646a"],
-          "line-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.2, 0.9],
+          "line-color": ["case", ["boolean", ["feature-state", "hover"], false], SELECT_BLUE, "#6a6a70"],
+          "line-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.4, 0.9],
           "line-opacity": 0.85,
         },
+        layout: { "line-join": "round" },
       },
       {
         id: "terr-line-dashed", type: "line", source: "territories",
         filter: ["!", ["in", ["get", "control_type"], ["literal", ["direct_administrative", "unknown_control"]]]],
-        paint: { "line-color": "#3b4a52", "line-width": 1.2, "line-dasharray": [3, 2] },
+        paint: { "line-color": "#48484d", "line-width": 1.2, "line-dasharray": [3, 2] },
+      },
+      // selection: blue outline with a soft glow, like a selected place in Apple Maps
+      {
+        id: "terr-selected-glow", type: "line", source: "territories", filter: ["==", ["get", "polity_name_zh"], "__none__"],
+        paint: { "line-color": "rgba(0,122,255,0.35)", "line-width": 9, "line-blur": 5 },
+        layout: { "line-join": "round" },
       },
       {
         id: "terr-selected", type: "line", source: "territories", filter: ["==", ["get", "polity_name_zh"], "__none__"],
-        paint: { "line-color": "#1e2a2f", "line-width": 2.6 },
+        paint: { "line-color": SELECT_BLUE, "line-width": 2.8 },
+        layout: { "line-join": "round" },
       },
       {
         id: "modern-claim-fill", type: "fill", source: "modern-claim",
         paint: {
-          "fill-color": ["case", ["boolean", ["get", "is_prc_official"], false], PRC_RED, "#d6d3c8"],
+          "fill-color": ["case", ["boolean", ["get", "is_prc_official"], false], PRC_RED, "#d9d7d0"],
           "fill-opacity": ["case", ["boolean", ["get", "is_prc_official"], false], 0.42, 0.5],
         },
       },
       {
         id: "modern-claim-line", type: "line", source: "modern-claim",
-        paint: { "line-color": ["case", ["boolean", ["get", "is_prc_official"], false], "#8f3a30", "#8a8f86"], "line-width": 0.9 },
+        paint: { "line-color": ["case", ["boolean", ["get", "is_prc_official"], false], "#b0382e", "#8e8e93"], "line-width": 0.9 },
       },
       {
         id: "modern-control-fill", type: "fill", source: "modern-control",
         paint: { "fill-color": ["get", "_color"], "fill-opacity": 0.35 },
       },
-      { id: "modern-control-line", type: "line", source: "modern-control", paint: { "line-color": "#4b5960", "line-width": 1 } },
+      { id: "modern-control-line", type: "line", source: "modern-control", paint: { "line-color": "#55555a", "line-width": 1 } },
       {
         id: "modern-disputed-fill", type: "fill", source: "modern-disputed",
         paint: { "fill-pattern": "pat-disputed-red", "fill-opacity": 0.9 },
       },
       {
         id: "modern-disputed-line", type: "line", source: "modern-disputed",
-        paint: { "line-color": "#b23a2f", "line-width": 1.2, "line-dasharray": [2, 2] },
+        paint: { "line-color": "#ff3b30", "line-width": 1.2, "line-dasharray": [2, 2] },
       },
       {
         id: "maritime-line", type: "line", source: "maritime",
-        paint: { "line-color": "#a0352b", "line-width": 2.4 },
+        paint: { "line-color": "#d92d20", "line-width": 2.4 },
         layout: { "line-cap": "butt" },
       },
     ],
@@ -160,7 +185,7 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
     treaty_ports: [
       {
         id: "fi-port", type: "circle", source: "foreign-points", filter: IS_PORT,
-        paint: { "circle-radius": 3.8, "circle-color": "#3b4a52", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.3 },
+        paint: { "circle-radius": 4, "circle-color": "#48484d", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.6 },
       },
     ],
     foreign_territories: [
@@ -179,15 +204,16 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
     regions: [
       {
         id: "regions-line", type: "line", source: "regions",
-        paint: { "line-color": "#5f6f76", "line-width": 0.8, "line-dasharray": [4, 2, 1, 2], "line-opacity": 0.8 },
+        paint: { "line-color": "#7a7a80", "line-width": 0.8, "line-dasharray": [4, 2, 1, 2], "line-opacity": 0.8 },
       },
     ],
     modern_lakes: [
-      { id: "ref-lakes-fill", type: "fill", source: "ref-lakes", paint: { "fill-color": "#c4d7e4", "fill-opacity": 0.5 } },
+      { id: "ref-lakes-fill", type: "fill", source: "ref-lakes", paint: { "fill-color": "#a9cdea", "fill-opacity": 0.9 } },
+      { id: "ref-lakes-line", type: "line", source: "ref-lakes", paint: { "line-color": "#8fbde4", "line-width": 0.7 } },
     ],
     lakes: [
       { id: "lakes-hist-fill", type: "fill", source: "lakes-hist", paint: { "fill-color": WATER.lake, "fill-opacity": 0.75 } },
-      { id: "lakes-hist-line", type: "line", source: "lakes-hist", paint: { "line-color": "#3f78b0", "line-width": 1, "line-dasharray": [2, 1] } },
+      { id: "lakes-hist-line", type: "line", source: "lakes-hist", paint: { "line-color": "#5a9bd8", "line-width": 1, "line-dasharray": [2, 1] } },
     ],
     modern_rivers: [
       {
@@ -201,7 +227,7 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
       },
     ],
     coastline: [
-      { id: "ref-coast-line", type: "line", source: "ref-coast", paint: { "line-color": "#6f8796", "line-width": 0.8, "line-dasharray": [2, 1.5] } },
+      { id: "ref-coast-line", type: "line", source: "ref-coast", paint: { "line-color": "#7ba3c7", "line-width": 0.8, "line-dasharray": [2, 1.5] } },
     ],
     rivers_hist: [
       {
@@ -210,14 +236,14 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
       },
     ],
     routes: [
-      { id: "routes-line", type: "line", source: "routes", paint: { "line-color": "#8b6f47", "line-width": 1.3, "line-dasharray": [4, 2] } },
+      { id: "routes-line", type: "line", source: "routes", paint: { "line-color": "#a2845e", "line-width": 1.4, "line-dasharray": [4, 2], "line-opacity": 0.95 }, layout: { "line-cap": "round" } },
     ],
     canals: [
-      { id: "canals-line", type: "line", source: "canals", paint: { "line-color": "#2a8a8a", "line-width": 2.2 } },
+      { id: "canals-line", type: "line", source: "canals", paint: { "line-color": "#1fa8c4", "line-width": 2.2 }, layout: { "line-cap": "round", "line-join": "round" } },
     ],
     walls: [
       { id: "walls-casing", type: "line", source: "walls", paint: { "line-color": "#ffffff", "line-width": 4.2, "line-opacity": 0.8 } },
-      { id: "walls-line", type: "line", source: "walls", paint: { "line-color": "#7a4b2a", "line-width": 2.2, "line-dasharray": [1.2, 0.6] } },
+      { id: "walls-line", type: "line", source: "walls", paint: { "line-color": "#8e5a34", "line-width": 2.2, "line-dasharray": [1.2, 0.6] } },
     ],
     yellow_river: [
       {
@@ -245,13 +271,13 @@ export function layerSpecs(): Record<string, LayerSpecification[]> {
       },
       {
         id: "yr-mouth", type: "circle", source: "yr-mouths",
-        paint: { "circle-radius": 5, "circle-color": WATER.current, "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 },
+        paint: { "circle-radius": 5.5, "circle-color": WATER.current, "circle-stroke-color": "#fff", "circle-stroke-width": 2 },
       },
     ],
     overlay: [
-      { id: "overlay-diff-fill", type: "fill", source: "overlay-diff", paint: { "fill-color": "#b23a2f", "fill-opacity": 0.28 } },
-      { id: "overlay-a-line", type: "line", source: "overlay-a", paint: { "line-color": "#2f5d8a", "line-width": 2.4 } },
-      { id: "overlay-b-line", type: "line", source: "overlay-b", paint: { "line-color": "#b8862f", "line-width": 2.4, "line-dasharray": [3, 2] } },
+      { id: "overlay-diff-fill", type: "fill", source: "overlay-diff", paint: { "fill-color": "#ff3b30", "fill-opacity": 0.3 } },
+      { id: "overlay-a-line", type: "line", source: "overlay-a", paint: { "line-color": "#007aff", "line-width": 2.4 } },
+      { id: "overlay-b-line", type: "line", source: "overlay-b", paint: { "line-color": "#ff9500", "line-width": 2.4, "line-dasharray": [3, 2] } },
     ],
   };
 }

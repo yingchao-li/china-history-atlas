@@ -7,7 +7,7 @@ export default function SourcesPage() {
   return (
     <div className="scroll-thin min-h-0 flex-1 overflow-auto" data-testid="sources-page">
       <div className="mx-auto max-w-[1100px] p-6">
-        <h1 className="font-serif-year text-[24px] font-bold">数据来源与局限</h1>
+        <h1 className="font-serif-year text-[24px] font-semibold">数据来源与局限</h1>
         <p className="mt-1 max-w-[72ch] text-[13px] leading-relaxed text-ink-soft">
           所有图层都带有来源、时间精度、空间精度、置信度和重建方法。下表的“访问”一栏记录了构建环境实测的可访问性；无法获取或不允许再分发的数据不会被替代或补画。
         </p>
@@ -16,18 +16,18 @@ export default function SourcesPage() {
             数据验证：错误 <b>{String(v.error_count)}</b>，警告 <b>{String(v.warning_count)}</b>（详见 docs/VALIDATION_REPORT.md）。
           </p>
         )}
-        <div className="mt-4 divide-y divide-rule rounded-[6px] border border-rule bg-panel">
+        <div className="card mt-4 divide-y divide-rule-soft">
           {(q.data?.sources ?? []).map((s) => (
             <article key={s.id} className="grid grid-cols-[220px_1fr] gap-4 p-4">
               <div>
-                <h2 className="font-serif-year text-[15px] font-bold leading-snug">{s.name}</h2>
+                <h2 className="font-serif-year text-[15px] font-semibold leading-snug">{s.name}</h2>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {s.redistributable ? <Badge tone="malachite">可再分发</Badge> : <Badge tone="danger">不可再分发</Badge>}
                   {s.has_territories && <Badge tone="azurite">已接入疆域</Badge>}
                   {s.access.startsWith("ok") ? <Badge>已下载</Badge> : <Badge tone="warn">未获取</Badge>}
                 </div>
                 {s.url && s.url.startsWith("http") && (
-                  <a href={s.url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-[12px] text-azurite underline">{s.url}</a>
+                  <a href={s.url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-[12px] text-azurite hover:underline">{s.url}</a>
                 )}
               </div>
               <dl className="grid grid-cols-[92px_1fr] gap-y-0.5 text-[12.5px]">

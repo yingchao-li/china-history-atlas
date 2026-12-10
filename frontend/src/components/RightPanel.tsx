@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CONTROL_STYLES } from "@/lib/colors";
 import { useT } from "@/lib/i18n";
-import { formatArea, formatCount } from "@/lib/utils";
+import { cn, formatArea, formatCount } from "@/lib/utils";
 import { formatYear } from "@/lib/years";
 import { api } from "@/services/api";
 import { useAtlas } from "@/stores/atlasStore";
@@ -20,17 +20,28 @@ export default function RightPanel({ payload, polities }: { payload?: MapPayload
   const selected = useAtlas((s) => s.selectedPolity);
   const select = useAtlas((s) => s.selectPolity);
   const year = useAtlas((s) => s.year);
+  const open = useAtlas((s) => s.rightOpen);
   const polity = polities?.find((p) => p.name_zh === selected) ?? null;
   return (
-    <aside className="scroll-thin flex w-[340px] shrink-0 flex-col overflow-auto border-l border-rule bg-panel" data-testid="right-panel">
-      {polity ? (
-        <PolityDetail p={polity} onClose={() => select(null)} />
-      ) : payload?.modern?.available ? (
-        <ModernInfo payload={payload} />
-      ) : (
-        <div className="border-b border-rule p-4 text-ink-soft">{selected ? `${selected} 在${formatYear(year)}的当前数据源中不存在。` : t("selectPolity")}</div>
+    <aside
+      className={cn(
+        "card scroll-thin shrink-0 overflow-y-auto overflow-x-hidden transition-[width,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+        open ? "w-[330px]" : "pointer-events-none -ml-2 w-0 opacity-0",
       )}
-      <PhysicalInfo payload={payload} />
+      aria-hidden={!open}
+      inert={!open}
+      data-testid="right-panel"
+    >
+      <div className="flex w-[330px] flex-col">
+        {polity ? (
+          <PolityDetail p={polity} onClose={() => select(null)} />
+        ) : payload?.modern?.available ? (
+          <ModernInfo payload={payload} />
+        ) : (
+          <div className="border-b border-rule-soft p-4 text-ink-soft">{selected ? `${selected} 在${formatYear(year)}的当前数据源中不存在。` : t("selectPolity")}</div>
+        )}
+        <PhysicalInfo payload={payload} />
+      </div>
     </aside>
   );
 }
@@ -59,20 +70,20 @@ function PolityDetail({ p, onClose }: { p: PolitySummary; onClose: () => void })
       xAxis: { type: "value", min: "dataMin", max: "dataMax", axisLabel: { formatter: (v: number) => (v < 0 ? `前${-v}` : `${v}`) } },
       yAxis: { type: "value", name: "万km²", nameTextStyle: { fontSize: 10 } },
       series: [
-        { name: "广义势力", type: "line", data: pts, showSymbol: false, lineStyle: { color: "#b8862f" }, areaStyle: { color: "rgba(184,134,47,.12)" } },
-        { name: "直接管辖", type: "line", data: dpts, showSymbol: false, lineStyle: { color: "#2f5d8a" } },
+        { name: "广义势力", type: "line", data: pts, showSymbol: false, lineStyle: { color: "#ff9500" }, areaStyle: { color: "rgba(255,149,0,.14)" } },
+        { name: "直接管辖", type: "line", data: dpts, showSymbol: false, lineStyle: { color: "#007aff" } },
       ],
     };
   }, [hist.data]);
   return (
-    <section className="border-b border-rule p-4" data-testid="polity-detail">
+    <section className="border-b border-rule-soft p-4" data-testid="polity-detail">
       <div className="flex items-start gap-2">
         <div>
-          <h2 className="font-serif-year text-[22px] font-bold leading-tight">{p.name_zh}</h2>
+          <h2 className="font-serif-year text-[22px] font-semibold leading-tight tracking-[-0.02em]">{p.name_zh}</h2>
           {p.name_en && <div className="text-[12px] text-ink-faint">{p.name_en}</div>}
         </div>
-        <Button size="iconSm" variant="ghost" className="ml-auto" aria-label="关闭" onClick={onClose}>
-          <X size={15} />
+        <Button size="iconSm" variant="tinted" className="ml-auto rounded-full" aria-label="关闭" onClick={onClose}>
+          <X size={14} strokeWidth={2} />
         </Button>
       </div>
       <dl className="mt-3 grid grid-cols-[88px_1fr] gap-x-2 gap-y-1 text-[12.5px]">
@@ -93,8 +104,8 @@ function PolityDetail({ p, onClose }: { p: PolitySummary; onClose: () => void })
       )}
       {p.rulers.length > 0 && <p className="mt-1 text-[11.5px] text-ink-faint">统治者信息来自 Toolbay（仅限研究用途）。</p>}
       {p.area_note_zh && <p className="mt-1 text-[11.5px] text-ink-faint">{p.area_note_zh}</p>}
-      <h3 className="mt-4 font-serif-year text-[13.5px] font-bold">按控制类别</h3>
-      <ul className="mt-1 space-y-0.5 text-[12.5px]">
+      <h3 className="mt-4 text-[12px] font-semibold text-ink-soft">按控制类别</h3>
+      <ul className="mt-1.5 space-y-1 rounded-[10px] bg-[rgba(120,120,128,0.07)] px-3 py-2 text-[12.5px]">
         {Object.entries(p.area_by_control_km2).map(([k, v]) => (
           <li key={k} className="flex">
             <span>{CONTROL_STYLES[k as ControlType]?.label_zh ?? k}</span>
@@ -103,7 +114,7 @@ function PolityDetail({ p, onClose }: { p: PolitySummary; onClose: () => void })
         ))}
       </ul>
       {p.units.length > 0 && <p className="mt-2 text-[12px] text-ink-soft">包括：{p.units.join("、")}</p>}
-      <h3 className="mt-4 font-serif-year text-[13.5px] font-bold">疆域面积变化（{source}）</h3>
+      <h3 className="mt-4 text-[12px] font-semibold text-ink-soft">疆域面积变化（{source}）</h3>
       {hist.data?.series.length ? <EChart option={option} height={170} /> : <p className="text-ink-faint">无</p>}
     </section>
   );
@@ -112,8 +123,8 @@ function PolityDetail({ p, onClose }: { p: PolitySummary; onClose: () => void })
 function ModernInfo({ payload }: { payload: MapPayload }) {
   const m = payload.modern!;
   return (
-    <section className="border-b border-rule p-4" data-testid="modern-info">
-      <h2 className="font-serif-year text-[18px] font-bold">现代疆域示意图（{m.view === "official" ? "中国疆域主张" : m.view === "control" ? "实际管辖" : "研究模式"}）</h2>
+    <section className="border-b border-rule-soft p-4" data-testid="modern-info">
+      <h2 className="font-serif-year text-[17px] font-semibold tracking-[-0.01em]">现代疆域示意图（{m.view === "official" ? "中国疆域主张" : m.view === "control" ? "实际管辖" : "研究模式"}）</h2>
       <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{m.notice_zh}</p>
       {m.timeline_notes_zh?.map((n) => (
         <p key={n} className="mt-1 text-[12.5px]">
@@ -130,7 +141,7 @@ function PhysicalInfo({ payload }: { payload?: MapPayload | null }) {
   const year = useAtlas((s) => s.year);
   return (
     <section className="p-4" data-testid="physical-info">
-      <h3 className="font-serif-year text-[15px] font-bold">黄河</h3>
+      <h3 className="font-serif-year text-[15px] font-semibold">黄河</h3>
       {yr?.period ? (
         <>
           <p className="mt-1 text-[13px] font-medium">{yr.period.name_zh}</p>
@@ -144,7 +155,7 @@ function PhysicalInfo({ payload }: { payload?: MapPayload | null }) {
           {yr.conflicts.length > 0 && (
             <ul className="mt-2 space-y-1">
               {yr.conflicts.map((c, i) => (
-                <li key={i} className="flex gap-1.5 text-[12px] leading-snug text-[#8a5a17]">
+                <li key={i} className="flex gap-1.5 text-[12px] leading-snug text-[#9a5b00]">
                   <AlertTriangle size={13} className="mt-[2px] shrink-0" />
                   {c.message_zh}
                 </li>
@@ -152,14 +163,14 @@ function PhysicalInfo({ payload }: { payload?: MapPayload | null }) {
             </ul>
           )}
           {yr.period.dispute_zh && <p className="mt-1 text-[12px] text-ink-soft">学术争议：{yr.period.dispute_zh}</p>}
-          <Link to="/yellow-river" className="mt-2 inline-block text-[12.5px] text-azurite underline underline-offset-2">
+          <Link to="/yellow-river" className="mt-2 inline-block text-[12.5px] font-medium text-azurite hover:underline">
             在黄河专题中查看{formatYear(year)}
           </Link>
         </>
       ) : (
         <p className="text-ink-faint">—</p>
       )}
-      <h3 className="mt-4 font-serif-year text-[15px] font-bold">其他自然地理</h3>
+      <h3 className="mt-4 font-serif-year text-[15px] font-semibold">其他自然地理</h3>
       <ul className="mt-1 space-y-1 text-[12.5px] text-ink-soft">
         <li>历史湖泊：{payload?.lakes?.features.length ? (payload.lakes.features as GeoJSON.Feature[]).map((f) => String((f.properties as Record<string, unknown>).name_zh)).join("、") : "无示意数据"}</li>
         {payload?.lakes?.vanished_zh?.length ? <li>已消失：{payload.lakes.vanished_zh.join("、")}</li> : null}

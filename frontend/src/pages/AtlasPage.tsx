@@ -81,10 +81,10 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
   const modernNeedsYear = mode === "modern_official" && year < 1949;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 pb-2">
+      <div className="flex min-h-0 flex-1 gap-2">
         <PerfProfiler id="LeftPanel"><LeftPanel payload={q.data} polities={polities} /></PerfProfiler>
-        <main className="relative min-w-0 flex-1" aria-label="历史地图">
+        <main className="floating relative min-w-0 flex-1 overflow-hidden rounded-[14px] bg-sea" aria-label="历史地图">
           <PerfProfiler id="AtlasMap"><AtlasMap
             payload={q.data}
             foreign={foreign}
@@ -101,12 +101,13 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
             lang={lang}
           /></PerfProfiler>
           <PerfProfiler id="SnapshotBanner"><SnapshotBanner payload={q.data} loading={q.isFetching} spheresShown={spheresShown} /></PerfProfiler>
-          <div className="absolute right-[10px] top-[150px] z-10">
+          <div className="absolute right-[10px] top-[158px] z-10">
             <Tip side="left" content={hasTerrain ? "3D 地形（本地 DEM）" : "3D 地形需要本地地形数据，见 scripts/download/manual_sources.md"}>
               <span>
                 <Button
                   size="icon"
-                  variant={terrainOn ? "active" : "outline"}
+                  variant="ghost"
+                  className={`map-ctl ${terrainOn ? "!bg-azurite !text-white" : ""}`}
                   aria-label="3D 地形"
                   disabled={!hasTerrain}
                   onClick={() => {
@@ -115,7 +116,7 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
                     setTerrainOn(!terrainOn);
                   }}
                 >
-                  <Mountain size={15} />
+                  <Mountain size={16} strokeWidth={1.8} />
                 </Button>
               </span>
             </Tip>
@@ -123,26 +124,26 @@ export default function AtlasPage({ onMap, active = true }: { onMap?: (m: MLMap 
           <MapLegend modern={modern} foreign={foreign} />
           {modern && q.data?.modern?.view === "official" && <SouthChinaSeaInset payload={q.data} />}
           {q.isError && (
-            <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-cinnabar/40 bg-white px-4 py-2 text-cinnabar shadow">
+            <div className="material-thick floating anim-sheet absolute inset-x-0 top-24 mx-auto w-fit rounded-[12px] px-4 py-2.5 text-cinnabar">
               无法连接后端服务：{String((q.error as Error)?.message ?? q.error)}。请确认已运行 <code>uvicorn atlas.api.main:app</code>。
             </div>
           )}
           {modernNeedsYear && (
-            <div className="absolute inset-x-0 top-24 mx-auto w-fit rounded-[6px] border border-rule bg-white px-4 py-2 shadow">
+            <div className="material-thick floating anim-sheet absolute inset-x-0 top-24 mx-auto w-fit rounded-[12px] px-4 py-2.5">
               现代疆域示意图适用于1949年以后，古代王朝不使用现代国界。
-              <button className="ml-2 text-azurite underline" onClick={() => setYear(2026)}>跳到2026年</button>
+              <button className="ml-2 font-medium text-azurite hover:underline" onClick={() => setYear(2026)}>跳到2026年</button>
             </div>
           )}
           {mode === "population" && !modern && (
-            <div className="absolute right-14 top-3 z-10 max-w-[280px] rounded-[6px] border border-rule bg-white/92 px-3 py-2 text-[12px] shadow-sm">
+            <div className="material floating absolute right-14 top-3 z-10 max-w-[280px] rounded-[12px] px-3 py-2 text-[12px]">
               按户籍登记口数/直接管辖面积着色；没有记录（±10年内）的政权显示为灰色 N/A。系统没有人口空间分布数据，不做插值。
             </div>
           )}
         </main>
         <PerfProfiler id="RightPanel"><RightPanel payload={q.data} polities={polities} /></PerfProfiler>
       </div>
-      <footer className="shrink-0 border-t border-rule bg-panel px-3 pb-2 pt-2">
-        <div className="mb-6 flex items-center">
+      <footer className="card shrink-0 px-3.5 pb-2.5 pt-2">
+        <div className="mb-3 flex items-center">
           <PlaybackControls />
         </div>
         <PerfProfiler id="Timeline"><Timeline highlight={highlight} /></PerfProfiler>
@@ -155,7 +156,7 @@ function SouthChinaSeaInset({ payload }: { payload: NonNullable<ReturnType<typeo
   const layers = useAtlas((s) => s.layers);
   const layerOrder = useAtlas((s) => s.layerOrder);
   return (
-    <div className="absolute bottom-10 right-3 z-10 h-[190px] w-[150px] overflow-hidden rounded-[4px] border border-ink-soft bg-white" data-testid="scs-inset">
+    <div className="floating absolute bottom-10 right-3 z-10 h-[190px] w-[150px] overflow-hidden rounded-[12px] bg-white" data-testid="scs-inset">
       <AtlasMap
         payload={payload}
         mode="political"
@@ -166,7 +167,7 @@ function SouthChinaSeaInset({ payload }: { payload: NonNullable<ReturnType<typeo
         initialView={{ center: [114.5, 12.5], zoom: 2.35 }}
         testId="scs-inset-map"
       />
-      <div className="absolute bottom-0 left-0 right-0 bg-white/85 text-center text-[11px]">南海诸岛</div>
+      <div className="material absolute bottom-0 left-0 right-0 py-0.5 text-center text-[11px] font-medium">南海诸岛</div>
     </div>
   );
 }

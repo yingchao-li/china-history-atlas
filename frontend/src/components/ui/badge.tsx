@@ -5,13 +5,13 @@ const TONES = {
   neutral: "bg-rule-soft text-ink-soft",
   azurite: "bg-azurite-soft text-azurite",
   malachite: "bg-malachite-soft text-malachite",
-  warn: "bg-[#f6e9d6] text-[#8a5a17]",
-  danger: "bg-[#f5e1de] text-cinnabar",
+  warn: "bg-[rgba(255,159,10,0.16)] text-[#9a5b00]",
+  danger: "bg-[rgba(255,59,48,0.12)] text-[#c4281d]",
 } as const;
 
 export function Badge({ tone = "neutral", children, className, title }: { tone?: keyof typeof TONES; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cn("inline-flex items-center gap-1 rounded-[3px] px-1.5 py-[1px] text-[11.5px] leading-[18px]", TONES[tone], className)}>
+    <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-[1px] text-[11px] font-medium leading-[18px]", TONES[tone], className)}>
       {children}
     </span>
   );

@@ -11,7 +11,7 @@ export default function SnapshotBanner({ payload, loading, spheresShown }: { pay
   const res = payload?.territories?.resolution;
   const modern = payload?.modern?.available;
   return (
-    <div className="pointer-events-auto absolute left-3 top-3 z-10 max-w-[440px] rounded-[6px] border border-rule bg-white/92 px-3 py-2 text-[12px] shadow-sm backdrop-blur" data-testid="snapshot-banner">
+    <div className="pointer-events-auto absolute left-3 top-3 z-10 max-w-[440px] material floating rounded-[12px] px-3 py-2 text-[12px]" data-testid="snapshot-banner">
       {modern ? (
         <div className="flex items-start gap-1.5">
           <Info size={13} className="mt-[2px] shrink-0 text-azurite" />
@@ -38,7 +38,7 @@ export default function SnapshotBanner({ payload, loading, spheresShown }: { pay
             )}
           </div>
           {(res.mode === "carried_forward" && (res.gap_years ?? 0) > 20) || res.mode === "gap_fill" ? (
-            <div className="mt-1 flex items-start gap-1 text-[#8a5a17]">
+            <div className="mt-1 flex items-start gap-1 text-[#9a5b00]">
               <AlertTriangle size={13} className="mt-[2px] shrink-0" />
               {res.note_zh}
             </div>
@@ -49,7 +49,7 @@ export default function SnapshotBanner({ payload, loading, spheresShown }: { pay
         <span className="text-ink-faint">加载中…</span>
       )}
       {spheresShown && (
-        <div className="mt-1 flex items-start gap-1 border-t border-rule-soft pt-1 text-cinnabar" data-testid="foreign-note">
+        <div className="mt-1.5 flex items-start gap-1 border-t border-rule-soft pt-1.5 text-cinnabar" data-testid="foreign-note">
           <Info size={13} className="mt-[2px] shrink-0" />
           斜线虚框是列强的势力范围（外交默契，不是领土）。点击查看依据和出处。
         </div>

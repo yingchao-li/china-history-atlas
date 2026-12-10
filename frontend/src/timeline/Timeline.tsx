@@ -8,7 +8,7 @@ import type { Period } from "@/types/atlas";
 
 const LANE_H = 15;
 const AXIS_H = 18;
-const SOURCE_COLORS: Record<string, string> = { jiangshan: "#3e7d6b", hb: "#2f5d8a", toolbay: "#b8862f" };
+const SOURCE_COLORS: Record<string, string> = { jiangshan: "#34c759", hb: "#007aff", toolbay: "#ff9500" };
 const SOURCE_LABEL: Record<string, string> = { jiangshan: "江山时序", hb: "HB 底图", toolbay: "Toolbay" };
 
 interface Props {
@@ -103,17 +103,17 @@ export default function Timeline({ highlight }: Props) {
 
   return (
     <div className="relative select-none" data-testid="timeline">
-      <div className="absolute right-2 -top-6 flex gap-1 text-[11.5px]">
-        <button className="rounded px-1.5 text-ink-soft hover:bg-rule-soft hover:text-ink" onClick={() => setRange([MIN_YEAR, MAX_YEAR])}>
+      <div className="absolute right-0 -top-[34px] flex gap-1 text-[11.5px]">
+        <button className="rounded-full bg-rule-soft px-2.5 py-[2px] font-medium text-ink-soft transition hover:bg-[rgba(60,60,67,0.14)] hover:text-ink active:scale-95" onClick={() => setRange([MIN_YEAR, MAX_YEAR])}>
           全部年代
         </button>
-        <button className="rounded px-1.5 text-ink-soft hover:bg-rule-soft hover:text-ink" onClick={focus}>
+        <button className="rounded-full bg-rule-soft px-2.5 py-[2px] font-medium text-ink-soft transition hover:bg-[rgba(60,60,67,0.14)] hover:text-ink active:scale-95" onClick={focus}>
           当前±150年
         </button>
       </div>
       {scrub !== null && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-ink px-2 py-0.5 text-[11.5px] text-white shadow"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[rgba(38,38,40,0.92)] px-2.5 py-[3px] text-[11.5px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] backdrop-blur-md"
           style={{ left: Math.max(40, Math.min(width - 40, cx)), top: -26 }}
           data-testid="scrub-chip"
         >
@@ -149,17 +149,17 @@ export default function Timeline({ highlight }: Props) {
         {/* axis */}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={AXIS_H - 4} y2={height} stroke="#e3e8e5" />
-            <text x={x(t)} y={11} fontSize={10.5} textAnchor="middle" fill="#7d8b90">
+            <line x1={x(t)} x2={x(t)} y1={AXIS_H - 4} y2={height} stroke="rgba(60,60,67,0.12)" />
+            <text x={x(t)} y={11} fontSize={10.5} textAnchor="middle" fill="#8a8a90">
               {t < 0 ? `前${-t}` : t}
             </text>
           </g>
         ))}
         {/* BCE / CE boundary */}
-        {range[0] < 0 && range[1] > 0 && <line x1={x(1)} x2={x(1)} y1={AXIS_H - 4} y2={height} stroke="#b9c2be" strokeDasharray="2 2" />}
+        {range[0] < 0 && range[1] > 0 && <line x1={x(1)} x2={x(1)} y1={AXIS_H - 4} y2={height} stroke="rgba(60,60,67,0.3)" strokeDasharray="2 2" />}
         {/* row labels */}
-        <text x={6} y={lanesTop + 11} fontSize={11} fill="#4a5a61">时期</text>
-        <text x={6} y={eventsTop + 11} fontSize={11} fill="#4a5a61">事件</text>
+        <text x={6} y={lanesTop + 11} fontSize={11} fontWeight={500} fill="#55555a">时期</text>
+        <text x={6} y={eventsTop + 11} fontSize={11} fontWeight={500} fill="#55555a">事件</text>
         {/* period lanes */}
         {periods.map((p, i) => {
           const x0 = x(p.start);
@@ -171,9 +171,9 @@ export default function Timeline({ highlight }: Props) {
           return (
             <g key={p.key} data-jump-year={p.start} className="cursor-pointer">
               <title>{`${p.name_zh}（${formatYear(p.start)}—${formatYear(p.end)}）${p.note_zh ? "：" + p.note_zh : ""}`}</title>
-              <rect x={x0} y={yTop + 1} width={w} height={LANE_H - 2} fill={periodFill(p, i)} opacity={active ? 0.95 : 0.55} stroke={active ? "#1e2a2f" : "none"} strokeWidth={0.8} />
+              <rect x={x0} y={yTop + 1} width={w} height={LANE_H - 2} rx={3.5} fill={periodFill(p, i)} opacity={active ? 1 : 0.6} stroke={active ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.9)"} strokeWidth={active ? 1 : 0.6} />
               {w > p.name_zh.length * 11 + 4 && (
-                <text x={x0 + 3} y={yTop + 11} fontSize={10.5} fill="#1e2a2f" style={{ fontFamily: "var(--font-serif)" }}>
+                <text x={x0 + 3} y={yTop + 11} fontSize={10.5} fontWeight={500} fill="#1d1d1f" style={{ fontFamily: "var(--font-sans)" }}>
                   {p.name_zh}
                 </text>
               )}
@@ -182,21 +182,21 @@ export default function Timeline({ highlight }: Props) {
         })}
         {/* highlighted polity */}
         {highlight && (
-          <rect x={x(highlight.start)} y={lanesTop} width={Math.max(2, x(addYears(highlight.end, 1)) - x(highlight.start))} height={lanes * LANE_H} fill="none" stroke="#2f5d8a" strokeWidth={1.5} strokeDasharray="4 2">
+          <rect x={x(highlight.start)} y={lanesTop} width={Math.max(2, x(addYears(highlight.end, 1)) - x(highlight.start))} height={lanes * LANE_H} fill="none" stroke="#007aff" strokeWidth={1.5} strokeDasharray="4 2">
             <title>{highlight.label}</title>
           </rect>
         )}
         {/* events */}
         {otherEvents.map((e) => (
-          <line key={e.id} x1={x(e.year)} x2={x(e.year)} y1={eventsTop + 9} y2={eventsTop + 15} stroke="#b8862f" strokeOpacity={0.55} />
+          <line key={e.id} x1={x(e.year)} x2={x(e.year)} y1={eventsTop + 9} y2={eventsTop + 15} stroke="#ff9500" strokeOpacity={0.55} />
         ))}
         {yrEvents.map((e) => (
           <g key={e.id} data-jump-year={e.year} className="cursor-pointer">
             <title>{`黄河：${e.name_zh}（${formatYear(e.year)}）`}</title>
             {e.course_change ? (
-              <path d={`M${x(e.year) - 4},${eventsTop + 1} L${x(e.year) + 4},${eventsTop + 1} L${x(e.year)},${eventsTop + 8} Z`} fill="#1f5fbf" />
+              <path d={`M${x(e.year) - 4},${eventsTop + 1} L${x(e.year) + 4},${eventsTop + 1} L${x(e.year)},${eventsTop + 8} Z`} fill="#0a63d8" />
             ) : (
-              <circle cx={x(e.year)} cy={eventsTop + 4} r={2.4} fill="#8fb8e6" />
+              <circle cx={x(e.year)} cy={eventsTop + 4} r={2.4} fill="#9cc3f0" />
             )}
           </g>
         ))}
@@ -207,7 +207,7 @@ export default function Timeline({ highlight }: Props) {
           const dim = source !== "auto" && source !== sid;
           return (
             <g key={sid} opacity={dim ? 0.35 : 1}>
-              <text x={6} y={yTop + 8} fontSize={9.5} fill="#7d8b90">
+              <text x={6} y={yTop + 8} fontSize={9.5} fill="#8a8a90">
                 <title>数据覆盖：深色为分期断面，浅色为沿用的单年断面（竖线为断面年份）</title>
                 {SOURCE_LABEL[sid] ?? sid}
               </text>
@@ -218,7 +218,7 @@ export default function Timeline({ highlight }: Props) {
                 const isSnap = s.temporal_precision === "snapshot";
                 return (
                   <g key={s.snapshot_id}>
-                    <rect x={x0} y={yTop + 2} width={Math.max(0.5, x1 - x0 - 0.5)} height={5} fill={SOURCE_COLORS[sid] ?? "#888"} opacity={isSnap ? 0.22 : 0.7} />
+                    <rect x={x0} y={yTop + 2} width={Math.max(0.5, x1 - x0 - 0.5)} height={5} rx={2} fill={SOURCE_COLORS[sid] ?? "#888"} opacity={isSnap ? 0.22 : 0.7} />
                     {isSnap && s.data_year !== null && <rect x={x(s.data_year)} y={yTop + 1} width={1.5} height={7} fill={SOURCE_COLORS[sid]} />}
                   </g>
                 );
@@ -227,8 +227,8 @@ export default function Timeline({ highlight }: Props) {
           );
         })}
         {/* cursor */}
-        <line x1={cx} x2={cx} y1={AXIS_H - 2} y2={height} stroke="#b23a2f" strokeWidth={1.6} />
-        <rect x={cx - 3} y={AXIS_H - 6} width={6} height={6} fill="#b23a2f" transform={`rotate(45 ${cx} ${AXIS_H - 3})`} />
+        <line data-testid="timeline-cursor" x1={cx} x2={cx} y1={AXIS_H - 2} y2={height} stroke="#ff3b30" strokeWidth={1.6} />
+        <circle cx={cx} cy={AXIS_H - 3} r={4.5} fill="#ff3b30" stroke="#fff" strokeWidth={1.5} />
       </svg>
     </div>
   );

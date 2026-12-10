@@ -63,7 +63,7 @@ export function registerPatterns(map: MLMap) {
     if (!map.hasImage(id)) map.addImage(id, draw(k, "#3b4a52"), { pixelRatio: 2 });
   }
   const id = "pat-disputed-red";
-  if (!map.hasImage(id)) map.addImage(id, draw("diag", "#b23a2f"), { pixelRatio: 2 });
+  if (!map.hasImage(id)) map.addImage(id, draw("diag", "#ff3b30"), { pixelRatio: 2 });
 }
 
 /** Hatch swatches for the foreign-power layer, one per power colour. Registered when the data arrives

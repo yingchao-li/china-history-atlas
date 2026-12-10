@@ -7,7 +7,7 @@ import { useBasemap, useReference } from "@/hooks/useAtlasData";
 import type { LayerId, LayerSetting, MapMode } from "@/stores/atlasStore";
 import type { ForeignPointProps, ForeignYear, MapPayload, SphereProps, TerritoryProps } from "@/types/atlas";
 import { pointPopup, spherePopup } from "./foreignPopup";
-import { territoryLabelRank } from "./labelRanks";
+import { territoryLabelRanks } from "./labelRanks";
 import { MarkerSet, popupContent, type MarkerItem } from "./markers";
 import { registerPatterns, registerPowerPatterns } from "./patterns";
 import {
@@ -342,7 +342,7 @@ export default function AtlasMap({
         ? CONFIDENCE_COLOR
         : mode === "population"
           ? ["case", ["boolean", ["feature-state", "hasPop"], false],
-              ["interpolate", ["linear"], ["feature-state", "density"], 0, "#e3eee9", 20, "#9cc7b4", 60, "#3e7d6b", 150, "#1f4d40"],
+              ["interpolate", ["linear"], ["feature-state", "density"], 0, "#e8f5ec", 20, "#a8dbb8", 60, "#34c759", 150, "#1a6b31"],
               "#d9dcd8"]
           : t.color ?? ["get", "_color"];
     op("terr-fill", "fill-color", color);
@@ -386,7 +386,7 @@ export default function AtlasMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    map.setFilter("terr-selected", ["==", ["get", "polity_name_zh"], selectedPolity ?? "__none__"]);
+    for (const id of ["terr-selected", "terr-selected-glow"]) if (map.getLayer(id)) map.setFilter(id, ["==", ["get", "polity_name_zh"], selectedPolity ?? "__none__"]);
   }, [ready, selectedPolity, territories]);
 
   // population mode: feature-state per polity
@@ -418,11 +418,11 @@ export default function AtlasMap({
       .map((f) => f.properties as TerritoryProps)
       .filter((p) => p.label)
       .sort((a, b) => (b.area_km2 ?? 0) - (a.area_km2 ?? 0));
-    const hasMain = byArea.some((p) => p.is_main);
+    // the main polity and the largest few others keep their names at every zoom, also for sources without a main flag
+    const plan = territoryLabelRanks(byArea.map((p) => ({ name: p.name_zh, isMain: p.is_main, area: p.area_km2 })));
     byArea.forEach((p, i) => {
-      const rank = territoryLabelRank(p.is_main, i, hasMain);
-      const cls = rank === 0 ? "atlas-label atlas-label--main" : rank <= 2 ? "atlas-label atlas-label--major" : "atlas-label atlas-label--minor";
-      labels.push({ id: p.id, lngLat: p.label!, className: cls, text: lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh, rank });
+      const { rank, tier } = plan[i];
+      labels.push({ id: p.id, lngLat: p.label!, className: `atlas-label atlas-label--${tier}`, text: lang === "en" ? (p.name_en ?? p.name_zh) : p.name_zh, rank });
     });
     for (const f of (claimFeatures ?? []) as GeoJSON.Feature[]) {
       const p = f.properties as Record<string, unknown>;
@@ -493,7 +493,7 @@ export default function AtlasMap({
     <div className={className ?? "relative h-full w-full"} data-testid={testId ?? "atlas-map"}>
       <div ref={container} style={{ position: "absolute", inset: 0 }} />
       {showControls && cursor && (
-        <div className="pointer-events-none absolute bottom-2 left-2 rounded-[4px] bg-white/80 px-2 py-0.5 text-[11px] text-ink-soft tabular-nums">
+        <div className="pointer-events-none absolute bottom-2 left-2 material rounded-full px-2.5 py-0.5 text-[11px] font-medium text-ink-soft tabular-nums">
           {Math.abs(cursor.lat).toFixed(2)}°{cursor.lat >= 0 ? "N" : "S"} {Math.abs(cursor.lng).toFixed(2)}°{cursor.lng >= 0 ? "E" : "W"}
         </div>
       )}

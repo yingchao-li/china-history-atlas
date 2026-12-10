@@ -3,7 +3,7 @@ import { BarChart, LineChart, ScatterChart } from "echarts/charts";
 import { DataZoomComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import { useEffect, useRef } from "react";
-import { CHART_TEXT, type EChartProps } from "./chartTheme";
+import { CHART_TEXT, CHART_TOOLTIP, type EChartProps } from "./chartTheme";
 
 echarts.use([LineChart, BarChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, SVGRenderer]);
 
@@ -21,7 +21,8 @@ export default function EChartImpl({ option, height = 220, onClick }: EChartProp
     };
   }, []);
   useEffect(() => {
-    chart.current?.setOption({ textStyle: CHART_TEXT, animation: false, ...option }, true);
+    const tooltip = (option as { tooltip?: object }).tooltip;
+    chart.current?.setOption({ textStyle: CHART_TEXT, animation: false, ...option, ...(tooltip ? { tooltip: { ...CHART_TOOLTIP, ...tooltip } } : {}) }, true);
   }, [option]);
   useEffect(() => {
     const c = chart.current;

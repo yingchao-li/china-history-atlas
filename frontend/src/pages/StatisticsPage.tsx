@@ -31,10 +31,10 @@ export default function StatisticsPage() {
       yAxis: { type: "value", name: "万km²" },
       series: [
         { name: "含都护府等外围控制", type: "line", step: "end", data: step((x) => x.direct_km2 + x.other_control_km2), showSymbol: false,
-          areaStyle: { color: "rgba(184,134,47,.28)" }, lineStyle: { color: "#b8862f", width: 1 } },
+          areaStyle: { color: "rgba(255,149,0,.22)" }, lineStyle: { color: "#ff9500", width: 1 } },
         { name: "主体王朝直接管辖（source role=main）", type: "line", step: "end", data: step((x) => x.direct_km2), showSymbol: false,
-          areaStyle: { color: "rgba(47,93,138,.35)" }, lineStyle: { color: "#2f5d8a", width: 1 },
-          markLine: { symbol: "none", data: [{ xAxis: year }], lineStyle: { color: "#b23a2f" }, label: { formatter: formatYear(year) } } },
+          areaStyle: { color: "rgba(0,122,255,.26)" }, lineStyle: { color: "#007aff", width: 1 },
+          markLine: { symbol: "none", data: [{ xAxis: year }], lineStyle: { color: "#ff3b30" }, label: { formatter: formatYear(year) } } },
       ],
     };
   }, [series.data, year]);
@@ -46,14 +46,14 @@ export default function StatisticsPage() {
       grid: { left: 64, right: 20, top: 34, bottom: 40 },
       tooltip: {
         trigger: "item",
-        formatter: (p: { data: [number, number, string, string] }) => `${formatYear(p.data[0])} ${p.data[2]}<br/>${formatCount(p.data[1])}<br/><span style="color:#888">${p.data[3]}</span>`,
+        formatter: (p: { data: [number, number, string, string] }) => `${formatYear(p.data[0])} ${p.data[2]}<br/>${formatCount(p.data[1])}<br/><span style="color:#8a8a90">${p.data[3]}</span>`,
       },
       legend: { top: 0, textStyle: { fontSize: 11 } },
       xAxis: { type: "value", min: -100, max: 2030, axisLabel: { formatter: yl } },
       yAxis: { type: "log", name: "口数", axisLabel: { formatter: (v: number) => formatCount(v) } },
       series: Object.entries(kinds).map(([k, name], i) => ({
         name, type: "scatter", symbolSize: 9,
-        itemStyle: { color: ["#3e7d6b", "#b8862f", "#2f5d8a"][i] },
+        itemStyle: { color: ["#34c759", "#ff9500", "#007aff"][i] },
         data: recs.filter((r) => r.count_type === k).map((r) => [r.year, r.persons, `${r.polity_zh} ${r.era_zh}`, r.source]),
       })),
     };
@@ -68,8 +68,8 @@ export default function StatisticsPage() {
       xAxis: { type: "value", name: "万km²" },
       yAxis: { type: "category", data: ps.map((p) => p.name_zh), axisLabel: { fontSize: 11 } },
       series: [
-        { name: "广义势力范围", type: "bar", data: ps.map((p) => p.influence_area_km2 / 1e4), itemStyle: { color: "rgba(184,134,47,.55)" } },
-        { name: "直接管辖（如数据源有区分）", type: "bar", data: ps.map((p) => (p.direct_area_km2 ?? 0) / 1e4), itemStyle: { color: "#2f5d8a" } },
+        { name: "广义势力范围", type: "bar", data: ps.map((p) => p.influence_area_km2 / 1e4), itemStyle: { color: "rgba(255,149,0,.6)" } },
+        { name: "直接管辖（如数据源有区分）", type: "bar", data: ps.map((p) => (p.direct_area_km2 ?? 0) / 1e4), itemStyle: { color: "#007aff" } },
       ],
     };
   }, [pol.data]);
@@ -78,23 +78,23 @@ export default function StatisticsPage() {
   return (
     <div className="scroll-thin min-h-0 flex-1 overflow-auto bg-paper" data-testid="statistics-page">
       <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-6 p-6">
-        <section className="col-span-2 rounded-[6px] border border-rule bg-panel p-4">
-          <h2 className="font-serif-year text-[18px] font-bold">历代主体王朝疆域面积</h2>
+        <section className="col-span-2 card p-4">
+          <h2 className="font-serif-year text-[18px] font-semibold">历代主体王朝疆域面积</h2>
           <p className="text-[12.5px] text-ink-soft">{series.data?.note_zh} 点击图表跳转年份。面积为 WGS84 椭球测地面积。</p>
           <EChart option={areaOption} height={300} onClick={(p) => Array.isArray(p.value) && setYear(Math.round(Number((p.value as number[])[0])) || 1)} />
         </section>
-        <section className="rounded-[6px] border border-rule bg-panel p-4">
-          <h2 className="font-serif-year text-[18px] font-bold">{formatYear(year)}各政权面积</h2>
+        <section className="card p-4">
+          <h2 className="font-serif-year text-[18px] font-semibold">{formatYear(year)}各政权面积</h2>
           <p className="text-[12.5px] text-ink-soft">数据断面：{pol.data?.resolution.source_id} {pol.data?.resolution.snapshot_id}</p>
           <EChart option={polOption} height={320} />
         </section>
-        <section className="rounded-[6px] border border-rule bg-panel p-4">
-          <h2 className="font-serif-year text-[18px] font-bold">户籍与普查人口记录</h2>
+        <section className="card p-4">
+          <h2 className="font-serif-year text-[18px] font-semibold">户籍与普查人口记录</h2>
           <p className="text-[12.5px] text-ink-soft">{pop.data?.meta.warning_zh}</p>
           <EChart option={popOption} height={300} />
         </section>
-        <section className="col-span-2 rounded-[6px] border border-rule bg-panel p-4">
-          <h2 className="font-serif-year text-[18px] font-bold">{formatYear(year)}的人口与密度</h2>
+        <section className="col-span-2 card p-4">
+          <h2 className="font-serif-year text-[18px] font-semibold">{formatYear(year)}的人口与密度</h2>
           {records.length === 0 ? (
             <p className="mt-1 text-ink-soft">该年份前后25年内没有收录的户籍记录，人口与密度显示为 N/A。</p>
           ) : (

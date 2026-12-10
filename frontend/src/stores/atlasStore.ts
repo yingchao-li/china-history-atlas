@@ -141,6 +141,9 @@ interface AtlasState {
   /** Year under the pointer while the timeline is being dragged (preview only; `null` otherwise). */
   scrubYear: number | null;
   leftTab: string;
+  /** Sidebars can be collapsed with the toolbar buttons (macOS-style). */
+  leftOpen: boolean;
+  rightOpen: boolean;
   flyTo: { lon: number; lat: number; zoom?: number; ts: number } | null;
   setYear: (y: number) => void;
   setScrubYear: (y: number | null) => void;
@@ -158,6 +161,7 @@ interface AtlasState {
   selectPolity: (name: string | null) => void;
   selectEvent: (id: string | null) => void;
   setLeftTab: (t: string) => void;
+  togglePanel: (side: "left" | "right") => void;
   requestFlyTo: (lon: number, lat: number, zoom?: number) => void;
 }
 
@@ -179,6 +183,8 @@ export const useAtlas = create<AtlasState>()(
       selectedEventId: null,
       scrubYear: null,
       leftTab: "periods",
+      leftOpen: true,
+      rightOpen: typeof window === "undefined" || window.innerWidth >= 1280, // narrow windows start with the detail sidebar folded
       flyTo: null,
       setYear: (y) => set({ year: clampYear(y) }),
       setScrubYear: (y) => set({ scrubYear: y === null ? null : clampYear(y) }),
@@ -209,6 +215,7 @@ export const useAtlas = create<AtlasState>()(
       selectPolity: (selectedPolity) => set({ selectedPolity }),
       selectEvent: (selectedEventId) => set({ selectedEventId }),
       setLeftTab: (leftTab) => set({ leftTab }),
+      togglePanel: (side) => set((s) => (side === "left" ? { leftOpen: !s.leftOpen } : { rightOpen: !s.rightOpen })),
       requestFlyTo: (lon, lat, zoom) => set({ flyTo: { lon, lat, zoom, ts: Date.now() } }),
     }),
     {
@@ -237,7 +244,7 @@ export const useAtlas = create<AtlasState>()(
       },
       partialize: (s) => ({
         year: s.year, speed: s.speed, source: s.source, mapMode: s.mapMode, modernView: s.modernView,
-        lang: s.lang, layers: s.layers, layerOrder: s.layerOrder,
+        lang: s.lang, layers: s.layers, layerOrder: s.layerOrder, leftOpen: s.leftOpen, rightOpen: s.rightOpen,
       }),
     },
   ),

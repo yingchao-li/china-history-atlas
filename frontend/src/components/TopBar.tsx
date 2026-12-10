@@ -1,10 +1,11 @@
-import { Download, Languages, Search } from "lucide-react";
+import { Download, Languages, PanelLeft, PanelRight, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { SegThumb } from "@/components/ui/segmented";
+import { Tip } from "@/components/ui/tooltip";
 import { useYears } from "@/hooks/useAtlasData";
 import { useT } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/years";
 import { api, type SearchResult } from "@/services/api";
 import { useAtlas, type MapMode } from "@/stores/atlasStore";
@@ -24,10 +25,17 @@ export const MAP_MODES: { id: MapMode | "yellow_river" | "comparison"; zh: strin
 
 function Mark() {
   return (
-    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="5" fill="#1E2A2F" />
-      <path d="M4 21c5-6 9 2 13-3s7-6 11-4" fill="none" stroke="#7FB3D9" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="22" cy="10" r="2.4" fill="#B23A2F" />
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden className="shrink-0 drop-shadow-[0_1px_2px_rgba(0,60,140,0.35)]">
+      <defs>
+        <linearGradient id="mark-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5ac8fa" />
+          <stop offset="1" stopColor="#0a73f0" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="7.5" fill="url(#mark-bg)" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="none" stroke="#fff" strokeOpacity="0.28" />
+      <path d="M5 21c4.6-6.4 8.6 2 12.6-3s6.6-6.2 9.8-4.2" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="22.5" cy="10" r="2.6" fill="#ff453a" stroke="#fff" strokeWidth="1.4" />
     </svg>
   );
 }
@@ -49,37 +57,43 @@ export default function TopBar({ onExport }: { onExport: () => void }) {
     [years.data, year],
   );
 
+  const path = useLocation().pathname;
+  const onAtlas = path === "/";
+  const leftOpen = useAtlas((s) => s.leftOpen);
+  const rightOpen = useAtlas((s) => s.rightOpen);
+  const toggle = useAtlas((s) => s.togglePanel);
+  const NAV: [string, string][] = [
+    ["/", t("atlas")],
+    ["/yellow-river", t("yellowRiver")],
+    ["/compare", t("compare")],
+    ["/statistics", t("statistics")],
+    ["/sources", t("dataSources")],
+  ];
+
   return (
-    <header className="flex h-[56px] shrink-0 items-center gap-4 border-b border-rule bg-panel px-3">
-      <div className="flex items-center gap-2">
+    <header className="relative z-20 flex h-[54px] shrink-0 items-center gap-3 bg-[rgba(246,246,249,0.92)] px-3 shadow-[0_0.5px_0_rgba(0,0,0,0.14)] backdrop-blur-xl">
+      <div className="flex items-center gap-2.5">
         <Mark />
-        <div className="leading-tight">
-          <div className="font-serif-year text-[15px] font-bold tracking-[0.04em]">{t("appName")}</div>
-          <div className="text-[11px] text-ink-faint">China History Atlas</div>
+        <div className="hidden leading-tight xl:block">
+          <div className="text-[14px] font-semibold tracking-[0.02em]">{t("appName")}</div>
+          <div className="text-[10.5px] text-ink-faint">China History Atlas</div>
         </div>
+        <Tip content={leftOpen ? "收起左侧栏" : "展开左侧栏"} side="bottom">
+          <Button size="icon" variant="ghost" aria-label="切换左侧栏" aria-pressed={leftOpen} disabled={!onAtlas} onClick={() => toggle("left")}>
+            <PanelLeft size={17} strokeWidth={1.7} />
+          </Button>
+        </Tip>
       </div>
-      <div className="flex items-baseline gap-3 border-l border-rule pl-4" data-testid="current-year">
-        <span className="font-serif-year text-[30px] font-bold leading-none">{formatYear(year, lang)}</span>
-        <span className="max-w-[260px] truncate text-[13px] text-ink-soft" title={current.map((p) => p.name_zh).join("、")}>
+      <div className="flex items-baseline gap-2.5 pl-1" data-testid="current-year">
+        <span className="font-serif-year text-[27px] font-semibold leading-none tracking-[-0.025em]">{formatYear(year, lang)}</span>
+        <span className="max-w-[210px] truncate text-[12.5px] text-ink-soft" title={current.map((p) => p.name_zh).join("、")}>
           {current.map((p) => (lang === "zh" ? p.name_zh : p.name_en)).join("、") || "—"}
         </span>
       </div>
-      <nav className="ml-2 flex items-center gap-0.5 text-[13px]">
-        {[
-          ["/", t("atlas")],
-          ["/yellow-river", t("yellowRiver")],
-          ["/compare", t("compare")],
-          ["/statistics", t("statistics")],
-          ["/sources", t("dataSources")],
-        ].map(([to, label]) => (
-          <NavLink
-            key={to}
-            to={to}
-            end
-            className={({ isActive }) =>
-              cn("rounded-[4px] px-2.5 py-1.5 text-ink-soft hover:bg-rule-soft hover:text-ink", isActive && "bg-rule-soft font-semibold text-ink")
-            }
-          >
+      <nav className="seg ml-1" aria-label="页面">
+        <SegThumb />
+        {NAV.map(([to, label]) => (
+          <NavLink key={to} to={to} end className="seg-item" data-seg-active={path === to}>
             {label}
           </NavLink>
         ))}
@@ -89,7 +103,7 @@ export default function TopBar({ onExport }: { onExport: () => void }) {
         <select
           aria-label="地图模式"
           data-testid="map-mode"
-          className="h-8 rounded-[4px] border border-rule bg-white px-2 text-[12.5px]"
+          className="field max-w-[170px]"
           value={mapMode}
           onChange={(e) => {
             const v = e.target.value;
@@ -106,13 +120,20 @@ export default function TopBar({ onExport }: { onExport: () => void }) {
             </option>
           ))}
         </select>
-        <Button size="icon" variant="ghost" aria-label="中英文切换" title="中文 / English" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
-          <Languages size={16} />
-        </Button>
+        <Tip content="中文 / English" side="bottom">
+          <Button size="icon" variant="ghost" aria-label="中英文切换" title="中文 / English" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
+            <Languages size={17} strokeWidth={1.7} />
+          </Button>
+        </Tip>
         <Button variant="outline" onClick={onExport} data-testid="export-button">
-          <Download size={15} />
+          <Download size={14} strokeWidth={1.9} />
           {t("export")}
         </Button>
+        <Tip content={rightOpen ? "收起详情栏" : "展开详情栏"} side="bottom">
+          <Button size="icon" variant="ghost" aria-label="切换详情栏" aria-pressed={rightOpen} disabled={!onAtlas} onClick={() => toggle("right")}>
+            <PanelRight size={17} strokeWidth={1.7} />
+          </Button>
+        </Tip>
       </div>
     </header>
   );
@@ -142,7 +163,7 @@ function SearchBox() {
   const TYPE = { period: "时期", city: "城市", event: "事件", polity: "政权" } as const;
   return (
     <div className="relative">
-      <Search size={14} className="pointer-events-none absolute left-2 top-2.5 text-ink-faint" />
+      <Search size={14} strokeWidth={2} className="pointer-events-none absolute left-2.5 top-[7px] text-ink-faint" />
       <input
         value={q}
         onChange={(e) => {
@@ -153,14 +174,14 @@ function SearchBox() {
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={t("search")}
         aria-label={t("search")}
-        className="h-8 w-[220px] rounded-[4px] border border-rule bg-white pl-7 pr-2 text-[12.5px]"
+        className="field w-[190px] pl-8 pr-2 transition-[width,background-color,box-shadow] duration-300 focus:w-[260px]"
       />
       {open && results.length > 0 && (
-        <ul className="scroll-thin absolute right-0 top-9 z-40 max-h-[360px] w-[320px] overflow-auto rounded-[6px] border border-rule bg-white py-1 shadow-xl">
+        <ul className="scroll-thin material-thick floating anim-pop absolute right-0 top-10 z-40 max-h-[360px] w-[340px] origin-top-right overflow-auto rounded-[12px] p-1.5">
           {results.map((r, i) => (
             <li key={i}>
               <button
-                className="flex w-full items-baseline gap-2 px-3 py-1.5 text-left hover:bg-rule-soft"
+                className="row-btn flex w-full items-baseline gap-2 px-2.5 py-1.5 text-left"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setYear(r.year);

@@ -25,6 +25,14 @@ describe("atlas store", () => {
     s.resetLayers();
     expect(useAtlas.getState().layers.walls.visible).toBe(true);
   });
+  it("folds and unfolds the sidebars independently", () => {
+    useAtlas.setState({ leftOpen: true, rightOpen: true });
+    useAtlas.getState().togglePanel("left");
+    expect(useAtlas.getState()).toMatchObject({ leftOpen: false, rightOpen: true });
+    useAtlas.getState().togglePanel("right");
+    useAtlas.getState().togglePanel("left");
+    expect(useAtlas.getState()).toMatchObject({ leftOpen: true, rightOpen: false });
+  });
   it("admin mode turns on the province layer", () => {
     useAtlas.getState().setLayer("regions", { visible: false });
     useAtlas.getState().setMapMode("admin");

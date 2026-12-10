@@ -100,17 +100,17 @@ export default function YellowRiverPage() {
   }, [tour, events, setYear]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-testid="yellow-river-page">
-      <div className="flex min-h-0 flex-1">
-        <aside className="scroll-thin w-[330px] shrink-0 overflow-auto border-r border-rule bg-panel">
-          <div className="border-b border-rule p-4">
-            <h1 className="font-serif-year text-[22px] font-bold">黄河改道</h1>
+    <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 pb-2" data-testid="yellow-river-page">
+      <div className="flex min-h-0 flex-1 gap-2">
+        <aside className="card scroll-thin w-[330px] shrink-0 overflow-auto">
+          <div className="border-b border-rule-soft p-4">
+            <h1 className="font-serif-year text-[22px] font-semibold">黄河改道</h1>
             <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
               河道几何仅来自已数字化的数据：江山时序的分期示意线（低置信度）与 Natural Earth 现代河道。没有数字化河道的时期只显示事件和文字，不补画河道。
             </p>
           </div>
-          <section className="border-b border-rule p-4">
-            <h2 className="font-serif-year text-[15px] font-bold">流路分期</h2>
+          <section className="border-b border-rule-soft p-4">
+            <h2 className="font-serif-year text-[15px] font-semibold">流路分期</h2>
             <ol className="mt-2 space-y-1">
               {(courses.data?.periods ?? []).map((p) => {
                 const active = p.valid_from <= year && year < p.valid_to;
@@ -118,7 +118,7 @@ export default function YellowRiverPage() {
                 return (
                   <li key={p.id}>
                     <button
-                      className={cn("w-full rounded-[4px] px-2 py-1.5 text-left hover:bg-rule-soft", active && "bg-azurite-soft")}
+                      className={cn("row-btn w-full px-2 py-1.5 text-left", active && "!bg-azurite-soft")}
                       onClick={() => setYear(Math.max(-770, p.valid_from))}
                     >
                       <div className={cn("text-[13px]", active && "font-semibold")}>{p.name_zh}</div>
@@ -132,10 +132,10 @@ export default function YellowRiverPage() {
             </ol>
           </section>
           <section className="p-4">
-            <h2 className="font-serif-year text-[15px] font-bold">决口与改道事件</h2>
+            <h2 className="font-serif-year text-[15px] font-semibold">决口与改道事件</h2>
             <ol className="mt-2 space-y-2" data-testid="yr-events">
               {events.map((e) => (
-                <li key={e.id} className={cn("border-l-2 pl-2", e.course_change ? "border-[#1f5fbf]" : "border-rule", e.year === year && "bg-azurite-soft")}>
+                <li key={e.id} className={cn("border-l-2 pl-2", e.course_change ? "border-[#0a63d8]" : "border-rule", e.year === year && "bg-azurite-soft")}>
                   <button className="text-left" onClick={() => setYear(e.year)}>
                     <span className="text-[12px] text-ink-faint">{formatYear(e.year)}{e.era_zh ? `（${e.era_zh}）` : ""}</span>
                     <div className="text-[13px] font-medium">{e.name_zh}</div>
@@ -147,15 +147,15 @@ export default function YellowRiverPage() {
             </ol>
           </section>
         </aside>
-        <main className="relative min-w-0 flex-1">
+        <main className="floating relative min-w-0 flex-1 overflow-hidden rounded-[14px] bg-sea">
           {compare ? (
             <CompareMaps a={compare[0]} b={compare[1]} layers={layers} layerOrder={layerOrder} onClose={() => setCompare(null)} />
           ) : (
             <>
               <AtlasMap payload={payload} mode="political" layers={layers} layerOrder={layerOrder} initialView={VIEW} testId="yr-map" />
-              <div className="absolute left-3 top-3 z-10 w-[380px] rounded-[6px] border border-rule bg-white/94 p-3 text-[12.5px] shadow-sm" data-testid="yr-status">
+              <div className="absolute left-3 top-3 z-10 w-[380px] material floating rounded-[12px] p-3 text-[12.5px]" data-testid="yr-status">
                 <div className="flex items-baseline gap-2">
-                  <span className="font-serif-year text-[20px] font-bold">{formatYear(year)}</span>
+                  <span className="font-serif-year text-[20px] font-semibold">{formatYear(year)}</span>
                   <span className="text-ink-soft">{yr?.period?.name_zh}</span>
                 </div>
                 {yr && (
@@ -165,7 +165,7 @@ export default function YellowRiverPage() {
                       <Badge>入海：{yr.period?.mouth_zh}</Badge>
                     </div>
                     {yr.conflicts.map((c, i) => (
-                      <p key={i} className="mt-1 flex gap-1 leading-snug text-[#8a5a17]">
+                      <p key={i} className="mt-1 flex gap-1 leading-snug text-[#9a5b00]">
                         <AlertTriangle size={13} className="mt-[2px] shrink-0" />
                         {c.message_zh}
                       </p>
@@ -183,8 +183,8 @@ export default function YellowRiverPage() {
             </>
           )}
         </main>
-        <aside className="scroll-thin w-[360px] shrink-0 overflow-auto border-l border-rule bg-panel p-4">
-          <h2 className="font-serif-year text-[15px] font-bold">两年对比</h2>
+        <aside className="card scroll-thin w-[360px] shrink-0 overflow-auto p-4">
+          <h2 className="font-serif-year text-[15px] font-semibold">两年对比</h2>
           <div className="mt-2 flex flex-wrap gap-1">
             {PRESETS.map(([a, b, label]) => (
               <Button key={label} size="sm" variant={compare?.[0] === a && compare?.[1] === b ? "active" : "outline"} onClick={() => setCompare([a, b])}>
@@ -197,8 +197,8 @@ export default function YellowRiverPage() {
           <Charts />
         </aside>
       </div>
-      <footer className="shrink-0 border-t border-rule bg-panel px-3 pb-2 pt-2">
-        <div className="mb-6 flex items-center gap-3">
+      <footer className="card shrink-0 px-3.5 pb-2.5 pt-2">
+        <div className="mb-3 flex items-center gap-3">
           <PlaybackControls />
           <Button size="sm" variant={tour ? "active" : "outline"} onClick={() => setTour(!tour)} data-testid="yr-tour">
             {tour ? <Square size={13} /> : <Play size={13} />}
@@ -218,9 +218,9 @@ function CustomCompare({ onCompare }: { onCompare: (a: number, b: number) => voi
   const pb = parseYearInput(b);
   return (
     <form className="mt-2 flex items-center gap-1 text-[12.5px]" onSubmit={(e) => { e.preventDefault(); if (pa && pb) onCompare(pa, pb); }}>
-      <input value={a} onChange={(e) => setA(e.target.value)} className="h-7 w-[72px] rounded-[4px] border border-rule px-2" aria-label="年份A" />
+      <input value={a} onChange={(e) => setA(e.target.value)} className="field w-[72px]" aria-label="年份A" />
       <span>与</span>
-      <input value={b} onChange={(e) => setB(e.target.value)} className="h-7 w-[72px] rounded-[4px] border border-rule px-2" aria-label="年份B" />
+      <input value={b} onChange={(e) => setB(e.target.value)} className="field w-[72px]" aria-label="年份B" />
       <Button size="sm" type="submit" disabled={!pa || !pb}>对比</Button>
     </form>
   );
@@ -252,8 +252,8 @@ function CompareMaps({ a, b, layers, layerOrder, onClose }: { a: number; b: numb
             }}
             testId={`yr-compare-${i}`}
           />
-          <div className="absolute left-3 top-3 rounded-[4px] bg-white/92 px-2 py-1 shadow-sm">
-            <span className="font-serif-year text-[18px] font-bold">{formatYear(y)}</span>
+          <div className="material floating absolute left-3 top-3 rounded-[10px] px-2.5 py-1">
+            <span className="font-serif-year text-[18px] font-semibold">{formatYear(y)}</span>
             <span className="ml-2 text-[12px] text-ink-soft">{q.data?.yellow_river?.period?.name_zh}</span>
           </div>
         </div>
@@ -270,7 +270,7 @@ function CompareMetrics({ a, b }: { a: number; b: number }) {
   const d = q.data;
   if (!d) return <p className="mt-3 text-ink-faint">计算中…</p>;
   return (
-    <div className="mt-3 rounded-[6px] border border-rule p-3 text-[12.5px]" data-testid="yr-compare-metrics">
+    <div className="mt-3 rounded-[10px] bg-[rgba(120,120,128,0.07)] p-3 text-[12.5px]" data-testid="yr-compare-metrics">
       <div className="font-semibold">{formatYear(a)} → {formatYear(b)}</div>
       <div className="text-ink-soft">{d.period_a?.name_zh} → {d.period_b?.name_zh}</div>
       {d.metrics ? (
@@ -283,7 +283,7 @@ function CompareMetrics({ a, b }: { a: number; b: number }) {
         </dl>
       ) : null}
       {d.notes_zh.map((n) => (
-        <p key={n} className="mt-1 text-[12px] text-[#8a5a17]">{n}</p>
+        <p key={n} className="mt-1 text-[12px] text-[#9a5b00]">{n}</p>
       ))}
       {d.events_between.length > 0 && (
         <div className="mt-2">
@@ -312,14 +312,14 @@ function Charts() {
         { type: "value", name: "km", nameTextStyle: { fontSize: 10 }, splitLine: { show: false } },
       ],
       series: [
-        { name: "入海口纬度（推导）", type: "line", data: st.map((s) => s.mouth!.lat), symbolSize: 7, lineStyle: { color: "#1f5fbf" }, itemStyle: { color: "#1f5fbf" } },
-        { name: "示意线长度", type: "bar", yAxisIndex: 1, data: st.map((s) => s.length_km), itemStyle: { color: "rgba(62,125,107,.45)" }, barWidth: 14 },
+        { name: "入海口纬度（推导）", type: "line", data: st.map((s) => s.mouth!.lat), symbolSize: 7, lineStyle: { color: "#0a63d8" }, itemStyle: { color: "#0a63d8" } },
+        { name: "示意线长度", type: "bar", yAxisIndex: 1, data: st.map((s) => s.length_km), itemStyle: { color: "rgba(52,199,89,.5)" }, barWidth: 14 },
       ],
     };
   }, [courses.data]);
   return (
     <section className="mt-5">
-      <h2 className="font-serif-year text-[15px] font-bold">入海口迁移与河道长度</h2>
+      <h2 className="font-serif-year text-[15px] font-semibold">入海口迁移与河道长度</h2>
       <EChart option={option} height={240} />
       <p className="text-[11.5px] leading-relaxed text-ink-faint">{courses.data?.statistics_note_zh} 入海口纬度取示意主河道最东端点，是推导值。</p>
     </section>

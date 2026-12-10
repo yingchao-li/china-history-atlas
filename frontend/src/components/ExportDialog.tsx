@@ -68,20 +68,20 @@ export default function ExportDialog({ open, onClose, getCanvas }: { open: boole
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="export-title"
-            className="w-[520px] rounded-[8px] border border-rule bg-white p-5 shadow-2xl"
-            initial={{ y: 12, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 8, opacity: 0 }}
+            className="material-thick w-[520px] rounded-[16px] p-5 shadow-[var(--shadow-pop)]"
+            initial={{ y: 12, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 8, opacity: 0, scale: 0.98 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center">
-              <h2 id="export-title" className="font-serif-year text-[18px] font-bold">导出{formatYear(year)}的地图</h2>
-              <Button size="iconSm" variant="ghost" className="ml-auto" onClick={onClose} aria-label="关闭"><X size={15} /></Button>
+              <h2 id="export-title" className="font-serif-year text-[18px] font-semibold tracking-[-0.015em]">导出{formatYear(year)}的地图</h2>
+              <Button size="iconSm" variant="tinted" className="ml-auto rounded-full" onClick={onClose} aria-label="关闭"><X size={14} strokeWidth={2} /></Button>
             </div>
             <p className="mt-1 text-[12px] text-ink-soft">导出的地图会附带年份、标题、图例、数据来源、地图展示口径和不确定性说明。</p>
             <div className="mt-4 grid grid-cols-[72px_1fr] items-center gap-x-3 gap-y-3 text-[12.5px]">
@@ -107,7 +107,7 @@ export default function ExportDialog({ open, onClose, getCanvas }: { open: boole
                 ))}
               </div>
               <span className="text-ink-soft">标题</span>
-              <input className="h-8 rounded-[4px] border border-rule px-2" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="China History Atlas · 中国历史时空地理" />
+              <input className="field h-8" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="China History Atlas · 中国历史时空地理" />
               <span className="text-ink-soft">多年份</span>
               <div className="flex flex-wrap items-center gap-2">
                 {!animated && (
@@ -116,9 +116,9 @@ export default function ExportDialog({ open, onClose, getCanvas }: { open: boole
                 {(batch || animated) && (
                   <>
                     <span>从 {formatYear(year)} 到</span>
-                    <input className="h-7 w-[80px] rounded-[4px] border border-rule px-2" value={endDraft} onChange={(e) => setEndDraft(e.target.value)} placeholder="如 1912" aria-label="结束年份" />
+                    <input className="field w-[80px]" value={endDraft} onChange={(e) => setEndDraft(e.target.value)} placeholder="如 1912" aria-label="结束年份" />
                     <span>每</span>
-                    <input type="number" min={1} className="h-7 w-[60px] rounded-[4px] border border-rule px-2" value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value)))} aria-label="间隔年数" />
+                    <input type="number" min={1} className="field w-[60px]" value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value)))} aria-label="间隔年数" />
                     <span>年一帧</span>
                   </>
                 )}

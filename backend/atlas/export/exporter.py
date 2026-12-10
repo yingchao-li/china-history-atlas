@@ -50,9 +50,10 @@ CONTROL_STYLE = {
     ControlType.DISPUTED.value: dict(alpha=0.30, hatch="++", ls="-."),
     ControlType.UNKNOWN.value: dict(alpha=0.35, hatch=None, ls="-"),
 }
-PALETTE = ["#c6952b", "#a8583b", "#5b7fa6", "#6f8f4e", "#8c6bb1", "#c26a77", "#3f8f8a", "#b0803c", "#7a7a52",
-           "#4f6d8f", "#9b5d3a", "#5e8c6a", "#a07aa0", "#8a9a3c", "#c07e4f"]
-PRC_RED = "#d9594c"
+# same palette as the web map (frontend/src/lib/colors.ts, Apple system hues), so exports match the screen
+PALETTE = ["#ff9500", "#34c759", "#007aff", "#af52de", "#ff3b30", "#30b0c7", "#ffcc00", "#5856d6",
+           "#ff2d55", "#a2845e", "#00c7be", "#32ade6", "#86a83a", "#e6794b", "#7d7aff", "#d96ba0"]
+PRC_RED = "#ff6459"
 
 
 def _cjk_font() -> str | None:
@@ -142,10 +143,10 @@ class Renderer:
         dpi = 100 * (w / 1920)
         fig = plt.figure(figsize=(w / dpi, h / dpi), dpi=dpi)
         ax = fig.add_axes([0.0, 0.0, 0.78, 0.9])
-        ax.set_facecolor("#dce6ec")
+        ax.set_facecolor("#b7d7f0")
         clip = self._clip(req.view)
         lp = [p for g in self.land(req.view) for p in _paths(g)]
-        ax.add_collection(PatchCollection([PathPatch(p) for p in lp], facecolor="#eef0ea", edgecolor="#b7c0bb",
+        ax.add_collection(PatchCollection([PathPatch(p) for p in lp], facecolor="#f4f2ed", edgecolor="#9fc2df",
                                           linewidth=0.4, zorder=1))
         legend: list = []
         used_sources: set[str] = set()
@@ -159,8 +160,8 @@ class Renderer:
                     g = to_albers(shape(f["geometry"]).intersection(clip))
                     prc = f["properties"].get("is_prc_official")
                     for p in _paths(g):
-                        ax.add_patch(PathPatch(p, facecolor=PRC_RED if prc else "#d8d2c4", alpha=0.55 if prc else 0.6,
-                                               edgecolor="#8a4b44" if prc else "#9a9282", linewidth=0.5, zorder=2))
+                        ax.add_patch(PathPatch(p, facecolor=PRC_RED if prc else "#d9d7d0", alpha=0.55 if prc else 0.6,
+                                               edgecolor="#b0382e" if prc else "#8e8e93", linewidth=0.5, zorder=2))
                 xs = [ln for f in m.get("maritime_claim", {}).get("features", [])
                       for ln in _lines(to_albers(shape(f["geometry"])))]
                 ax.add_collection(LineCollection(xs, colors=PRC_RED, linewidths=2.0, zorder=6))
@@ -185,57 +186,57 @@ class Renderer:
                     key = p.get("polity_name_zh") or p.get("name_zh")
                     col = p.get("color") or colors.setdefault(key, PALETTE[len(colors) % len(PALETTE)])
                     if req.map_mode == "uncertainty":
-                        col = {"high": "#4c9a6a", "medium": "#d9b44a", "low": "#d9744a"}.get(p.get("confidence_level"), "#999")
+                        col = {"high": "#34c759", "medium": "#ff9f0a", "low": "#ff453a"}.get(p.get("confidence_level"), "#999")
                     st = CONTROL_STYLE.get(ct, CONTROL_STYLE["unknown_control"])
                     g = to_albers(shape(f["geometry"]).intersection(clip))
                     for path in _paths(g):
-                        ax.add_patch(PathPatch(path, facecolor=col, alpha=st["alpha"], edgecolor="#4a4a4a",
+                        ax.add_patch(PathPatch(path, facecolor=col, alpha=st["alpha"], edgecolor="#6a6a70",
                                                linewidth=0.5, linestyle=st["ls"], hatch=st["hatch"], zorder=2))
                     if p.get("is_main") or (p.get("area_km2") or 0) > 250000:
                         c = g.representative_point() if not g.is_empty else None
                         if c is not None:
                             ax.text(c.x, c.y, p.get("name_zh") if req.lang == "zh" else (p.get("name_en") or p.get("name_zh")),
-                                    fontsize=(13 if p.get("is_main") else 10) * w / 1920, ha="center", va="center", color="#2b2b2b", zorder=8,
+                                    fontsize=(13 if p.get("is_main") else 10) * w / 1920, ha="center", va="center", color="#2c2c2e", zorder=8,
                                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.55))
                 seen_ct = {f["properties"].get("control_type") for f in fc["features"]}
                 for ct in seen_ct:
                     st = CONTROL_STYLE.get(ct or "unknown_control")
-                    legend.append(Patch(facecolor="#c6952b", alpha=st["alpha"], hatch=st["hatch"], edgecolor="#4a4a4a",
+                    legend.append(Patch(facecolor="#ff9500", alpha=st["alpha"], hatch=st["hatch"], edgecolor="#6a6a70",
                                         label=CONTROL_LABELS_ZH.get(ControlType(ct or "unknown_control"))))
         if "paleo_sea" in req.layers:
             for f in self.store.small_at("historical_hydro", year):
                 if f.props["layer"] == "paleo_sea":
                     for p in _paths(to_albers(f.geom.intersection(clip))):
-                        ax.add_patch(PathPatch(p, facecolor="#cfe0ee", edgecolor="#6a93b8", linewidth=0.5, zorder=3))
+                        ax.add_patch(PathPatch(p, facecolor="#a9cdea", edgecolor="#5f9bd4", linewidth=0.5, zorder=3))
         if "lakes" in req.layers:
             for f in self.store.small_at("historical_hydro", year):
                 if f.props["layer"] == "lake":
                     for p in _paths(to_albers(f.geom.intersection(clip))):
-                        ax.add_patch(PathPatch(p, facecolor="#9cc3e4", edgecolor="#3f78b0", linewidth=0.6, zorder=4))
+                        ax.add_patch(PathPatch(p, facecolor="#a9cdea", edgecolor="#5a9bd8", linewidth=0.6, zorder=4))
         if "rivers" in req.layers:
             ref = [ln for f in self.store.small("ref_rivers") if (f.props.get("rank") or 9) <= 5 and f.props.get("river_key") != "Huang"
                    for ln in _lines(to_albers(f.geom.intersection(clip)))]
-            ax.add_collection(LineCollection(ref, colors="#7d9bb8", linewidths=0.6, linestyles="--", zorder=4, alpha=0.8))
-            legend.append(Line2D([], [], color="#7d9bb8", ls="--", lw=0.8, label="现代参考河流"))
+            ax.add_collection(LineCollection(ref, colors="#82b0da", linewidths=0.6, linestyles="--", zorder=4, alpha=0.8))
+            legend.append(Line2D([], [], color="#82b0da", ls="--", lw=0.8, label="现代参考河流"))
             used_sources.add("ne")
         if "yellow_river" in req.layers:
             c = yellow_river.course(self.store, year, include_modern=True, include_abandoned=True)
-            sty = {"historical_current": ("#1f5fbf", "-", 2.2), "historical_branch": ("#1f5fbf", "-", 1.3),
-                   "historical_abandoned": ("#8fb8e6", "--", 1.0), "abandoned_temporarily": ("#8fb8e6", ":", 1.6),
-                   "modern_reference": ("#7d9bb8", "--", 1.0)}
+            sty = {"historical_current": ("#0a63d8", "-", 2.2), "historical_branch": ("#0a63d8", "-", 1.3),
+                   "historical_abandoned": ("#9cc3f0", "--", 1.0), "abandoned_temporarily": ("#9cc3f0", ":", 1.6),
+                   "modern_reference": ("#82b0da", "--", 1.0)}
             for f in c["features"]["features"]:
-                col, ls, lw = sty.get(f["properties"]["style"], ("#1f5fbf", "-", 1))
+                col, ls, lw = sty.get(f["properties"]["style"], ("#0a63d8", "-", 1))
                 segs = _lines(to_albers(shape(f["geometry"]).intersection(clip)))
                 ax.add_collection(LineCollection(segs, colors=col, linestyles=ls, linewidths=lw * w / 1920, zorder=5))
-            legend += [Line2D([], [], color="#1f5fbf", lw=2, label="黄河历史河道（示意）"),
-                       Line2D([], [], color="#8fb8e6", ls="--", lw=1, label="黄河故道（已废弃）")]
+            legend += [Line2D([], [], color="#0a63d8", lw=2, label="黄河历史河道（示意）"),
+                       Line2D([], [], color="#9cc3f0", ls="--", lw=1, label="黄河故道（已废弃）")]
             for msg in c["conflicts"][:2]:
                 notes.append("黄河：" + msg["message_zh"])
             per = c.get("period")
             if per:
                 notes.append(f"黄河流路分期：{per['name_zh']}")
             used_sources |= {"jiangshan", "curated"}
-        for kind, col, label in (("wall", "#7a4b2a", "长城"), ("canal", "#2a8a8a", "运河")):
+        for kind, col, label in (("wall", "#8e5a34", "长城"), ("canal", "#1fa8c4", "运河")):
             if kind + "s" in req.layers:
                 segs = [ln for f in self.store.small_at("corridors", year) if f.props["layer"] == kind
                         for ln in _lines(to_albers(f.geom.intersection(clip)))]
@@ -248,10 +249,10 @@ class Renderer:
             for f in cs["features"]:
                 x, y = f["geometry"]["coordinates"]
                 pt = to_albers(shape({"type": "Point", "coordinates": [x, y]}))
-                ax.plot(pt.x, pt.y, marker="*", color="#b22222", markersize=9 * w / 1920, zorder=9)
+                ax.plot(pt.x, pt.y, marker="*", color="#e8352b", markersize=9 * w / 1920, zorder=9)
                 ax.text(pt.x, pt.y, " " + f["properties"]["name_zh"], fontsize=8 * w / 1920, zorder=9, va="center")
             if cs["features"]:
-                legend.append(Line2D([], [], marker="*", color="#b22222", ls="", label="都城"))
+                legend.append(Line2D([], [], marker="*", color="#e8352b", ls="", label="都城"))
         xmin, ymin, xmax, ymax = to_albers(box(*req.view)).bounds
         # keep the frame's aspect ratio equal to the axes' so nothing is letter-boxed
         ax_w, ax_h = 0.78 * w, 0.9 * h

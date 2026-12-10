@@ -114,7 +114,7 @@ test("scenario 10 – dragging the timeline from a dynasty block keeps the relea
   const box = (await svg.boundingBox())!;
   // the cursor is drawn at the current year; press 24 px to its right, on a block of the period lane
   const cursorX = await page.evaluate(() => {
-    const line = document.querySelector('[data-testid="timeline"] svg line[stroke="#b23a2f"]') as SVGLineElement;
+    const line = document.querySelector('[data-testid="timeline"] svg line[data-testid="timeline-cursor"]') as SVGLineElement;
     return line.getBoundingClientRect().x;
   });
   const y = box.y + 18 + 7;
@@ -177,4 +177,48 @@ test("scenario 11 – the Atlas map instance and camera survive a visit to anoth
   const canvas = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
   expect(Math.abs(canvas.width - box.width)).toBeLessThan(2);
   expect(box.width).toBeGreaterThan(400);
+});
+
+
+test("scenario 12 – the sidebars fold away and the map takes the free space; toggles are disabled on other pages", async ({ page }) => {
+  await page.goto("/");
+  await goYear(page, "618");
+  const map = page.getByTestId("atlas-map").first();
+  const before = (await map.boundingBox())!.width;
+  await page.getByRole("button", { name: "切换左侧栏" }).click();
+  await expect(page.getByTestId("left-panel")).toHaveAttribute("aria-hidden", "true");
+  await page.waitForTimeout(600); // width transition
+  const afterLeft = (await map.boundingBox())!.width;
+  expect(afterLeft).toBeGreaterThan(before + 250);
+  await page.getByRole("button", { name: "切换详情栏" }).click();
+  await expect(page.getByTestId("right-panel")).toHaveAttribute("aria-hidden", "true");
+  await page.waitForTimeout(600);
+  expect((await map.boundingBox())!.width).toBeGreaterThan(afterLeft + 250);
+  await expect(page.getByTestId("current-year")).toContainText("618");
+  // unfold again; other pages do not have these sidebars, so the buttons are disabled there
+  await page.getByRole("button", { name: "切换左侧栏" }).click();
+  await page.getByRole("button", { name: "切换详情栏" }).click();
+  await expect(page.getByTestId("left-panel")).toHaveAttribute("aria-hidden", "false");
+  await page.getByRole("link", { name: "统计" }).click();
+  await expect(page.getByRole("button", { name: "切换左侧栏" })).toBeDisabled();
+});
+
+test("scenario 13 – sources without a main polity still label the largest polities at low zoom, never placeholder areas", async ({ page }) => {
+  await page.goto("/?perf=1");
+  type Perf = { store: { getState: () => { setSource: (s: string) => void; setLayer: (id: string, p: object) => void } }; map: { jumpTo: (o: object) => void } };
+  await page.evaluate(() => {
+    const p = (window as unknown as { __atlasPerf: Perf }).__atlasPerf;
+    p.store.getState().setSource("hb");
+    p.store.getState().setLayer("territories", { labels: "low" }); // sparsest setting: only always-shown labels at low zoom
+  });
+  await goYear(page, "前300");
+  await expect(page.getByTestId("snapshot-banner")).toContainText("historical-basemaps");
+  await page.evaluate(() => (window as unknown as { __atlasPerf: Perf }).__atlasPerf.map.jumpTo({ center: [95, 35], zoom: 2.4 }));
+  await page.waitForTimeout(800);
+  const visible = page.locator(".atlas-label:visible");
+  expect(await visible.count()).toBeGreaterThanOrEqual(5);
+  await expect(page.locator(".atlas-label:visible", { hasText: "周诸侯国" })).toHaveCount(1);
+  await expect(page.locator(".atlas-label:visible", { hasText: "未命名" })).toHaveCount(0);
+  // no polity is styled as the main dynasty when the source does not name one
+  await expect(page.locator(".atlas-label--main:visible")).toHaveCount(0);
 });

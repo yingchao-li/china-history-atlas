@@ -50,28 +50,113 @@ Docker：`docker compose up --build`。
 | 对比 | 任意两个数据源/年份/政权：双屏、卷帘、叠加；交集、并集、对称差、仅A/仅B；IoU、测地面积差、Hausdorff、平均边界距离 |
 | 统计 | 历代主体王朝疆域面积（直接管辖与外围控制）、同年各政权面积、户籍与普查人口、人口密度（有记录时） |
 | 数据 | 数据源、许可证、可信度、已知问题、验证结果 |
+| 界面 | Apple Maps 式浅色界面（不提供深色主题）：半透明悬浮图例与提示、分段控件、iOS 式开关与滑块、可收起的左右侧栏、柔和的底图配色与白色描边标注、中英文切换。设计说明见 [docs/DESIGN.md](docs/DESIGN.md) |
 
 地图模式：历史政区、直接行政管辖、最大政治影响、历史自然地理、黄河改道、历史人口、历史行政区划、现代疆域示意图、不确定性、多源对比。
 
+地图标注：主体王朝和面积最大的 5 个其他政权在任何缩放级别都显示名称（标签未关闭时），其余按面积和缩放逐级出现；
+historical-basemaps、Toolbay 这类不标注“主体王朝”的数据源同样适用，“（未命名区域）”之类的占位色块不占这些名额。
+
 ## 界面预览
 
-### 历史地图与图层
+以下截图由 `npm run screenshots:readme` 自动生成（见“测试”一节），与当前代码一致。
+
+### 历史地图
 
 <table>
   <tr>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/atlas-qin-221-bce.webp" alt="前221年秦朝与历史自然地理">
-      <br><sub><b>前 221 年 · 秦</b><br>自然地理模式、历史河道、都城和政权详情。</sub>
+      <br><sub><b>前 221 年 · 秦</b><br>历史自然地理模式（山脉、沙漠、历史湖泊与海域），右侧为秦的存续、都城、面积与疆域变化曲线。</sub>
     </td>
-    <td width="50%">
-      <img src="docs/screenshots/atlas-song-1111.webp" alt="1111年北宋、辽、西夏与周边政权">
-      <br><sub><b>1111 年 · 多政权并立</b><br>宋、辽、西夏、大理及周边政权，附人口与面积信息。</sub>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-song-1111.webp" alt="1111年宋、辽、西夏、大理并立">
+      <br><sub><b>1111 年 · 多政权并立</b><br>宋、辽、西夏、大理与周边政权；政权列表按面积排序，详情含户籍人口与人口密度。</sub>
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <img src="docs/screenshots/atlas-admin-layers-1410.webp" alt="1410年行政区划与图层管理" width="50%">
-      <br><sub><b>1410 年 · 历史行政区划</b><br>一级政区、图层开关、透明度、样式与标签密度管理。</sub>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-tang-669-direct.webp" alt="669年唐朝直接行政管辖模式">
+      <br><sub><b>直接行政管辖模式</b><br>只为直接管辖区填色；都护府等军事管辖区保留斜线和边界，可与首图的“历史政区”模式对照。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-southern-song-1127-fullmap.webp" alt="1127年南宋、金与州府城邑">
+      <br><sub><b>收起侧栏 · 1127 年</b><br>工具栏按钮收起左右侧栏后地图占满窗口：选中的南宋带蓝色描边，州府城邑、都城临安与黄河。</sub>
+    </td>
+  </tr>
+</table>
+
+### 地图模式、图层与数据源
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-uncertainty-1127.webp" alt="1127年不确定性模式">
+      <br><sub><b>不确定性模式</b><br>按数据置信度（高 / 中 / 低 / 未知）着色；左侧是所用断面、适用区间与匹配方式。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-population-1110.webp" alt="1110年历史人口模式">
+      <br><sub><b>历史人口模式</b><br>按户籍口数 ÷ 直接管辖面积着色：1110 年宋有大观四年记录（16.5 口/km²）；无记录的政权显示灰色 N/A，不插值。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-admin-layers-1410.webp" alt="1410年行政区划与图层管理">
+      <br><sub><b>历史行政区划与图层管理</b><br>一级政区边界；每个图层可开关、调透明度、线宽、颜色、标签密度与叠放次序。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-hb-labels-1280.webp" alt="1280年historical-basemaps数据源与政权标注">
+      <br><sub><b>切换数据源 · historical-basemaps</b><br>该源不标注“主体王朝”，低缩放下仍显示面积最大的几个政权名称，占位色块不显示。</sub>
+    </td>
+  </tr>
+</table>
+
+### 事件、列强在华与现代示意
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-events-1855.webp" alt="1855年黄河铜瓦厢决口事件">
+      <br><sub><b>事件 · 1855 年</b><br>事件列表附出处，地图上标出事件位置；铜瓦厢决口后黄河改道北流。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-foreign-spheres-1900.webp" alt="1900年列强在华势力范围">
+      <br><sub><b>列强在华 · 1900 年</b><br>势力范围用斜线虚框表示（外交默契，不是领土，不计入面积），另有租借地、割让地与图例说明。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-treaty-popup-1914.webp" alt="1914年胶州湾租借地弹窗">
+      <br><sub><b>租借地详情 · 胶州湾</b><br>点击查看管治变化（1898—1914 德国，1915—1922 日本）、面积、依据条约与出处。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-modern-2026.webp" alt="2026年现代疆域示意图与南海诸岛附图">
+      <br><sub><b>现代疆域示意图 · 2026 年</b><br>中国疆域主张与南海诸岛附图；研究示意，非标准地图、无审图号。</sub>
+    </td>
+  </tr>
+</table>
+
+### 交互
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-timeline-scrub.webp" alt="拖动时间轴时的年份预览">
+      <br><sub><b>拖动时间轴</b><br>浮动标签实时显示年份与所在时期，地图跟随预览；松手后停在所选年份，不会跳回朝代起点。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-search.webp" alt="搜索长安">
+      <br><sub><b>搜索</b><br>按政权、城市、事件搜索，选中结果后跳到对应年份并定位。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/atlas-english-1700.webp" alt="英文界面1700年">
+      <br><sub><b>中英文切换</b><br>界面、政权名与年份格式切换为英文（1700 CE · Qing）。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/export-dialog.webp" alt="地图导出对话框">
+      <br><sub><b>导出</b><br>PNG、SVG、PDF、GeoJSON、TopoJSON、CSV、GIF、MP4；可选分辨率、图层与多年份批量导出。</sub>
     </td>
   </tr>
 </table>
@@ -80,11 +165,11 @@ Docker：`docker compose up --build`。
 
 <table>
   <tr>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/yellow-river-1855.webp" alt="1855年黄河铜瓦厢改道后北流期">
       <br><sub><b>1855 年 · 铜瓦厢改道</b><br>13 个流路分期、事件位置、推导入海口与河道长度图表。</sub>
     </td>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/yellow-river-1937-1939.webp" alt="1937年与1939年黄河河道双图对比">
       <br><sub><b>1937 / 1939 · 花园口决堤前后</b><br>同步双图、几何可用性说明、期间事件与历史故道。</sub>
     </td>
@@ -95,34 +180,34 @@ Docker：`docker compose up --build`。
 
 <table>
   <tr>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/compare-yuan-side-by-side.webp" alt="1280年元朝疆域双屏数据源对比">
-      <br><sub><b>双屏比较</b><br>同一时期、不同数据源的重建结果与差异区域。</sub>
+      <br><sub><b>双屏</b><br>同一年份、两个数据源的重建结果并排显示，地图视角同步。</sub>
     </td>
-    <td width="50%">
-      <img src="docs/screenshots/compare-yuan-overlay.webp" alt="1280年元朝疆域叠加对比">
-      <br><sub><b>叠加比较</b><br>交集、并集、对称差、IoU、Hausdorff 距离与面积差。</sub>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/compare-yuan-swipe.webp" alt="1280年元朝疆域卷帘对比">
+      <br><sub><b>卷帘</b><br>拖动滑块在两个数据源之间来回比较。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/screenshots/compare-yuan-overlay.webp" alt="1280年元朝疆域叠加对比" width="50%">
+      <br><sub><b>叠加</b><br>交集、并集、对称差、仅A/仅B，以及 IoU、Hausdorff 距离与测地面积差。</sub>
     </td>
   </tr>
 </table>
 
-### 统计、来源与导出
+### 统计与数据来源
 
 <table>
   <tr>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/statistics-overview.webp" alt="历代疆域面积与人口统计">
-      <br><sub><b>统计分析</b><br>历代疆域面积、同年政权比较以及户籍和普查人口。</sub>
+      <br><sub><b>统计</b><br>历代主体王朝疆域面积、同年各政权面积、户籍与普查人口；点击图表跳转年份。</sub>
     </td>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/screenshots/data-sources.webp" alt="数据来源、许可证和已知限制">
-      <br><sub><b>数据可追溯性</b><br>来源、许可证、访问状态、可信度和已知问题集中展示。</sub>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2">
-      <img src="docs/screenshots/export-dialog.webp" alt="地图导出格式、分辨率和图层选择">
-      <br><sub><b>地图与数据导出</b><br>PNG、SVG、PDF、GeoJSON、TopoJSON、CSV、GIF、MP4，支持多年份批量导出。</sub>
+      <br><sub><b>数据来源</b><br>来源、许可证、访问状态、可信度和已知问题集中展示。</sub>
     </td>
   </tr>
 </table>
@@ -177,23 +262,24 @@ data/processed/  标准化中间层（可重建）
 data/validated/  验证后的发布层（按断面分文件 + catalog.sqlite + validation_report.json）
 data/curated/    人工整理表（带出处）
 scripts/         下载、预处理、验证、导出命令
-docs/            架构说明、验证报告
+docs/            架构说明、界面设计说明、验证报告、README 截图
 ```
 
 ## 测试
 
 ```bash
 make test-backend      # 133 项 pytest
-make test-frontend     # tsc 类型检查 + 53 项 vitest
-make e2e               # 13 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
+make test-frontend     # tsc 类型检查 + 56 项 vitest
+make e2e               # 15 项 Playwright（需要 API 在 :8000 运行；可设 PW_CHROME=/path/to/chrome）
 ```
 
-更新 README 截图（需安装 `cwebp`，并先在 `:8000` 启动生产构建）：
+更新 README 截图（先 `npx vite build` 并在 `:8000` 启动 API；用 `cwebp` 转 WebP，没有时退回 Python Pillow）：
 
 ```bash
 cd frontend
-npm run screenshots:readme
-# 使用其他地址或浏览器：
+npm run screenshots:readme                     # 重新生成全部 24 张
+# 只重拍部分截图、使用其他地址或浏览器：
+# ATLAS_SCREENSHOT_ONLY=atlas-search,compare-yuan-swipe npm run screenshots:readme
 # ATLAS_SCREENSHOT_BASE=http://127.0.0.1:8765 PW_CHROME=/path/to/chrome npm run screenshots:readme
 ```
 

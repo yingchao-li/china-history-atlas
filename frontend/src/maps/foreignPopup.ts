@@ -58,7 +58,7 @@ function sourceList(ids: string[], ctx: Ctx): HTMLElement | null {
   for (const s of srcs.slice(0, 6)) {
     const li = el("li");
     if (SAFE_URL.test(s.url)) {
-      const a = el("a", s.title, { color: "#2f5d8a", textDecoration: "underline" }) as HTMLAnchorElement;
+      const a = el("a", s.title, { color: "#007aff", textDecoration: "underline" }) as HTMLAnchorElement;
       a.href = s.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";

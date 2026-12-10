@@ -1,9 +1,9 @@
 import type { ControlType } from "@/types/atlas";
 
-/** Mineral-pigment palette for polities without a source colour. */
+/** Fallback colours for polities without a source colour: Apple system hues (light mode). */
 export const POLITY_PALETTE = [
-  "#b8862f", "#3e7d6b", "#2f5d8a", "#8b5a7a", "#a24f3a", "#5f7f3a", "#6b6fa8", "#9a7b4f",
-  "#4f8a96", "#a8683c", "#7a8f5a", "#8f6f9e", "#5a7896", "#b0704f", "#6e8a6e", "#94785a",
+  "#ff9500", "#34c759", "#007aff", "#af52de", "#ff3b30", "#30b0c7", "#ffcc00", "#5856d6",
+  "#ff2d55", "#a2845e", "#00c7be", "#32ade6", "#86a83a", "#e6794b", "#7d7aff", "#d96ba0",
 ];
 
 export function hashColor(key: string): string {
@@ -34,20 +34,20 @@ export const CONTROL_STYLES: Record<ControlType, ControlStyle> = {
 };
 
 export const CONFIDENCE_COLORS: Record<string, string> = {
-  high: "#3e7d6b",
-  medium: "#b8862f",
-  low: "#b8553a",
-  unknown: "#8a8f91",
+  high: "#34c759",
+  medium: "#ff9f0a",
+  low: "#ff453a",
+  unknown: "#8e8e93",
 };
 
 export const WATER = {
-  current: "#1f5fbf",
-  branch: "#3d7fd1",
-  abandoned: "#8fb8e6",
-  modern: "#7d9bb8",
-  lake: "#9cc3e4",
-  sea: "#dce6ec",
+  current: "#0a63d8",
+  branch: "#3d8cf0",
+  abandoned: "#9cc3f0",
+  modern: "#82b0da",
+  lake: "#a9cdea",
+  sea: "#b7d7f0",
 };
 
-export const PRC_RED = "#cf5a4d";
-export const PERIOD_PIGMENTS = ["#c9a463", "#8fb3a3", "#9eb5cf", "#c79a8a", "#b7b48a", "#a99bc0"];
+export const PRC_RED = "#ff6459";
+export const PERIOD_PIGMENTS = ["#ffd9a8", "#bde5c8", "#bcd9fa", "#f6c4cf", "#e0d3f3", "#f8e7a6"];
